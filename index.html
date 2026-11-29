@@ -1232,7 +1232,7 @@
         <!-- Control Module -->
         <div id="control" class="module second-border">
 
-            <div class="title">Control Module</div>
+            <div class="title">Control</div>
 
             <div class="section-layout">
 
@@ -1304,11 +1304,11 @@
                                             <input id="dry-wet-fx" class="knob-input second-border" type="number" placeholder="dry/wet" min="-50" max="50" value="0">
                                         </div>
 
-                                        <!-- placeholder other one replace me me me -->
+                                        <!-- control for high cut for output signal from dry/wet mix -->
                                         <div class="knob-container">
-                                            <div>other</div>
-                                            <div><div class="knob-dial"></div></div>
-                                            <input id="dsdkljfghndkljfx" class="knob-input second-border" type="number" placeholder="replace me me me eme eme" min="-50" max="50" value="0">
+                                            <div>Root Freq</div>
+                                            <div><div class="knob-dial on-dbl-220"></div></div>
+                                            <input id="root-frequency" class="knob-input second-border" type="number" placeholder="master pitch" min="80" max="2500" value="220">
                                         </div>
                                     </div>
                                 </div>
@@ -1388,6 +1388,65 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <div>FM</div>
+                                <div class="panel second-border">
+                                    <div>
+                                        <div class="knob-container">
+                                            <div>Ratio</div>
+                                            <div><div class="knob-dial on-dbl"></div></div>
+                                            <input id="ratio-fm-fx" class="knob-input second-border" type="number" placeholder="ratio to root" min="1" max="100" value="2">
+                                        </div>
+                                        <div class="knob-container">
+                                            <div>LFO Freq</div>
+                                            <div><div class="knob-dial on-dbl"></div></div>
+                                            <input id="lfo-freq-fm-fx" class="knob-input second-border" type="number" placeholder="LFO frequency" min="1" max="100" value="10">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="knob-container">
+                                            <div>Depth</div>
+                                            <div><div class="knob-dial"></div></div>
+                                            <input id="depth-fm-fx" class="knob-input second-border" type="number" placeholder="FM amplitude" min="0" max="100" value="0">
+                                        </div>
+                                        <div class="knob-container">
+                                            <div>LFO Amp</div>
+                                            <div><div class="knob-dial"></div></div>
+                                            <input id="lfo-amp-fm-fx" class="knob-input second-border" type="number" placeholder="LFO amplitude" min="0" max="100" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div>AM</div>
+                                <div class="panel second-border">
+                                    <div>
+                                        <div class="knob-container">
+                                            <div>Ratio</div>
+                                            <div><div class="knob-dial on-dbl"></div></div>
+                                            <input id="ratio-am-fx" class="knob-input second-border" type="number" placeholder="ratio to root" min="1" max="100" value="1">
+                                        </div>
+                                        <div class="knob-container">
+                                            <div>LFO Freq</div>
+                                            <div><div class="knob-dial on-dbl"></div></div>
+                                            <input id="lfo-freq-am-fx" class="knob-input second-border" type="number" placeholder="LFO frequency" min="1" max="100" value="10">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="knob-container">
+                                            <div>Depth</div>
+                                            <div><div class="knob-dial"></div></div>
+                                            <input id="depth-am-fx" class="knob-input second-border" type="number" placeholder="AM Amplitude" min="0" max="100" value="0">
+                                        </div>
+                                        <div class="knob-container">
+                                            <div>LFO Amp</div>
+                                            <div><div class="knob-dial"></div></div>
+                                            <input id="lfo-amp-am-fx" class="knob-input second-border" type="number" placeholder="LFO amplitude" min="0" max="100" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -1397,7 +1456,7 @@
         <!-- Conductor Module (macros) -->
         <div id="conductor" class="module second-border">
     
-            <div class="title">Conductor Module</div>
+            <div class="title">Conductor</div>
             
             <div class="section-layout">
     
@@ -1506,7 +1565,7 @@
         <!-- Orchestra Module (oscilators) -->
         <div id="orchestra" class="module second-border">
             
-            <div class="title">Orchestra Module</div>
+            <div class="title">Orchestra</div>
     
             <div class="section-layout">
     
@@ -1544,16 +1603,34 @@
                         <div>
                             <div>Gusto Flavor</div>
                             <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine">Serpentine</option>
+                                <option value="Serpentine" selected>Serpentine</option>
                                 <option value="Logistic">Logistic</option>
                                 <option value="Gompertz">Gompertz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div>Harmonic Ratios</div>
+                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                <option value="tonic-root" selected>tonic root</option>
+                                <option value="dim-2nd">dim 2nd</option>
+                                <option value="nat-2nd">nat 2nd</option>
+                                <option value="min-3rd">min 3nd</option>
+                                <option value="maj-3rd">maj 3nd</option>
+                                <option value="nat-4th">nat 4th</option>
+                                <option value="dim-5th">dim 5th</option>
+                                <option value="nat-5th">nat 5th</option>
+                                <option value="aug-5th">aug 5th</option>
+                                <option value="nat-6th">nat 6th</option>
+                                <option value="min-7th">min 7th</option>
+                                <option value="maj-7th">maj 7th</option>
+                                <option value="tonic-octave">tonic octave</option>
                             </select>
                         </div>
     
                         <div class="oscillator-layout">
                             <div>
-                                <div>Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="frequency" min="20" max="20000" value="65.4075">
+                                <div>Ratio to Root</div>
+                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
                             </div>
                             <div>
                                 <div>Register</div>
@@ -1609,16 +1686,34 @@
                         <div>
                             <div>Gusto Flavor</div>
                             <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine">Serpentine</option>
+                                <option value="Serpentine" selected>Serpentine</option>
                                 <option value="Logistic">Logistic</option>
                                 <option value="Gompertz">Gompertz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div>Harmonic Ratios</div>
+                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                <option value="tonic-root" selected>tonic root</option>
+                                <option value="dim-2nd">dim 2nd</option>
+                                <option value="nat-2nd">nat 2nd</option>
+                                <option value="min-3rd">min 3nd</option>
+                                <option value="maj-3rd">maj 3nd</option>
+                                <option value="nat-4th">nat 4th</option>
+                                <option value="dim-5th">dim 5th</option>
+                                <option value="nat-5th">nat 5th</option>
+                                <option value="aug-5th">aug 5th</option>
+                                <option value="nat-6th">nat 6th</option>
+                                <option value="min-7th">min 7th</option>
+                                <option value="maj-7th">maj 7th</option>
+                                <option value="tonic-octave">tonic octave</option>
                             </select>
                         </div>
     
                         <div class="oscillator-layout">
                             <div>
-                                <div>Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="frequency" min="20" max="20000" value="65.4075">
+                                <div>Ratio to Root</div>
+                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
                             </div>
                             <div>
                                 <div>Register</div>
@@ -1673,16 +1768,34 @@
                         <div>
                             <div>Gusto Flavor</div>
                             <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine">Serpentine</option>
+                                <option value="Serpentine" selected>Serpentine</option>
                                 <option value="Logistic">Logistic</option>
                                 <option value="Gompertz">Gompertz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div>Harmonic Ratios</div>
+                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                <option value="tonic-root" selected>tonic root</option>
+                                <option value="dim-2nd">dim 2nd</option>
+                                <option value="nat-2nd">nat 2nd</option>
+                                <option value="min-3rd">min 3nd</option>
+                                <option value="maj-3rd">maj 3nd</option>
+                                <option value="nat-4th">nat 4th</option>
+                                <option value="dim-5th">dim 5th</option>
+                                <option value="nat-5th">nat 5th</option>
+                                <option value="aug-5th">aug 5th</option>
+                                <option value="nat-6th">nat 6th</option>
+                                <option value="min-7th">min 7th</option>
+                                <option value="maj-7th">maj 7th</option>
+                                <option value="tonic-octave">tonic octave</option>
                             </select>
                         </div>
     
                         <div class="oscillator-layout">
                             <div>
-                                <div>Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="frequency" min="20" max="20000" value="65.4075">
+                                <div>Ratio to Root</div>
+                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
                             </div>
                             <div>
                                 <div>Register</div>
@@ -1708,7 +1821,7 @@
     
         <!-- Circuit Module (modulation) -->
         <div id="circuit" class="module second-border">
-            <div class="title">Circuit Module</div>
+            <div class="title">Circuit</div>
     
             <div>
                 

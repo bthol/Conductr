@@ -829,10 +829,10 @@ const upperEnergyThreshhold: number = 0.15; // maximum waveform energy, one and 
 const lowerEnergyThreshhold: number = 0.025; // minimum waveform energy, quarter of a tenth
 
 // Preset structures
-let macros: { [key: string]: any} = {}; // stores the parameters for each macro from user parameters; data for preset
-let FXdata: { [key: string]: any} = {}; // stores the parameters for FX controls; data for preset
-let oscillators: { [key: string]: any } = {}; // stores parameters for each oscillator from user parameters; data for preset
-let sequencers: { [key: string]: any } = {}; // stores parameters for each sequencer from user parameters; data for preset
+let macros: { [key: string]: any} = {}; // stores the parameters for each macro from user parameters
+let FXdata: { [key: string]: any} = {}; // stores the parameters for FX controls
+let oscillators: { [key: string]: any } = {}; // stores parameters for each oscillator from user parameters
+let sequencers: { [key: string]: any } = {}; // stores parameters for each sequencer from user parameters
 
 // Playback structures
 let voices: Array<OscillatorNode> = []; // stores voices generated with oscillator parameters
@@ -875,6 +875,7 @@ const masterMeasure = document.getElementById('master-beat-per-measure') as HTML
 
 // Main controls
 const DryWetFX = document.getElementById('dry-wet-fx') as HTMLInputElement;
+const rootFreq = document.getElementById('root-frequency') as HTMLInputElement;
 
 // EQ
 const EQBandControl1 = document.getElementById('eq-band-1') as HTMLInputElement;
@@ -889,6 +890,18 @@ const DDLDryControl = document.getElementById('delay-dry') as HTMLInputElement;
 const DDLWetControl = document.getElementById('delay-wet') as HTMLInputElement;
 const DDLFeedControl = document.getElementById('delay-feed') as HTMLInputElement;
 const DDLTimeControl = document.getElementById('delay-time') as HTMLInputElement;
+
+// FM
+const fmRatioControl = document.getElementById('ratio-fm-fx') as HTMLInputElement;
+const fmDepthControl = document.getElementById('depth-fm-fx') as HTMLInputElement;
+const fmLFOFreqControl = document.getElementById('lfo-freq-fm-fx') as HTMLInputElement;
+const fmLFOAmpControl = document.getElementById('lfo-amp-fm-fx') as HTMLInputElement;
+
+// AM
+const amRatioControl = document.getElementById('ratio-am-fx') as HTMLInputElement;
+const amDepthControl = document.getElementById('depth-am-fx') as HTMLInputElement;
+const amLFOFreqControl = document.getElementById('lfo-freq-am-fx') as HTMLInputElement;
+const amLFOAmpControl = document.getElementById('lfo-amp-am-fx') as HTMLInputElement;
 
 // Conductor
 
@@ -1072,7 +1085,7 @@ function normEngine(partials: number, real: Float32Array, imag: Float32Array): P
 };
 
 // Variability Engine
-function varyEngine(gain: number, freq: number) {
+function varyEngine(gain: number, ratio: number) {
     // GAIN
     // logarithmic distribution of gain levels
     // ranges: 0 - 99 => 0/100 - 99/100 => 0 - +inf or lim1 => 0 - 1
@@ -1100,6 +1113,7 @@ function varyEngine(gain: number, freq: number) {
 
     // random ammount of possible variance applied, adjusted by frequency
     // each property has a factor of variation, which when all are summed euqals 1
+    const freq: number = macros['RootFreq'] * ratio; // root frequency * ratio to root
     const v: number = (macros['variance'] * (freq / 20000)); // maximum possible variation
     
     // variation factors
@@ -1459,6 +1473,7 @@ function initMacros(): void {
 
     // player control macros
     macros['master'] = 1; // 0 - 1
+    macros['RootFreq'] = 220; // 80 - 2500 hz
     macros['pan'] = 0; // -50 - 50
     macros['tempo'] = 128; // 1 - 200
     macros['beatsPerMeasure'] = 4; // 1 - 100
@@ -1477,11 +1492,12 @@ function initMacros(): void {
     
     // display
 
-    if (masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+    if (masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
         masterGain.value = '100'; // 0 - 100
+        rootFreq.value = '220'; // 80 - 2500 hz
         masterPan.value = '0'; // -50 - 50
-        masterTempo.value = '0'; // 1 - 200
-        masterMeasure.value = '0'; // 1 - 100
+        masterTempo.value = '128'; // 1 - 200
+        masterMeasure.value = '4'; // 1 - 100
 
         DMControl.value = '0'; // -10 - 30
         FPControl.value = '30'; // -10 - 30
@@ -1504,7 +1520,7 @@ function initMacros(): void {
 
 function initFX(): void {
     // model
-    FXdata['DryWet'] = 0; // 0 - 2: 0 = 100% dry, 2 = 100% wet
+    FXdata['DryWet'] = 0; // 0 - 2: 0 = 100% dry, 1 = 50/50, 2 = 100% wet
     FXdata['EQ'] = {
         'b1': 1,    // 0 - 1
         'b2': .75,  // 0 - 1
@@ -1514,14 +1530,26 @@ function initFX(): void {
         'Q': .1,    // .1 - 10
     };
     FXdata['DDL'] = {
-        'dry': 1,     // 0 - 1
-        'wet': 0,     // 0 - 1
-        'feed': .63,  // .01 - .99 (loss per feedback)
-        'time': .3,   // .001 - 3 (seconds)
+        'dry': 1,       // 0 - 1
+        'wet': 0,       // 0 - 1
+        'feed': .63,    // .01 - .99 (loss per feedback)
+        'time': .3,     // .001 - 3 (seconds)
+    };
+    FXdata['FM'] = {
+        'ratio': 2,         // 1 - 100
+        'depth': 0,         // 0 - 100
+        'LFOFreq': 10,      // 1 - 100
+        'LFOAmp': 0,        // 0 - 100
+    };
+    FXdata['AM'] = {
+        'ratio': 1,         // 1 - 100
+        'depth': 0,         // 0 - 100
+        'LFOFreq': 10,      // 1 - 100
+        'LFOAmp': 0,        // 0 - 100
     };
 
     // display
-    if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+    if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amDepthControl && amLFOFreqControl && amLFOAmpControl) {
         // main controls
         DryWetFX.value = '0'; // -50 - 50
         // EQ
@@ -1536,6 +1564,19 @@ function initFX(): void {
         DDLWetControl.value = '0'; // 0 - 100
         DDLFeedControl.value = '63'; // 1 - 99 
         DDLTimeControl.value = '300'; // 0 - 3000 milliseconds
+
+        // FM
+        fmRatioControl.value = '2'; // 1 - 100
+        fmDepthControl.value = '0'; // 0 - 100
+        fmLFOFreqControl.value = '10'; // 1 - 100
+        fmLFOAmpControl.value = '0'; // 0 - 100
+    
+        // AM
+        amRatioControl.value = '1'; // 1 - 100
+        amDepthControl.value = '0'; // 0 - 100
+        amLFOFreqControl.value = '10'; // 1 - 100
+        amLFOAmpControl.value = '0'; // 0 - 100
+
     } else {
         console.error('FX parameter not found during initialization');
     }
@@ -1549,7 +1590,7 @@ function initOscillators(): void {
     
     // Model parameters
     const gain: number = 0.244089621695242;
-    const frequency: number = 261.6; // 65.4, 130.8, 261.6, 523.2, 1046.4
+    const ratio: number = 1.000; // 1.000 - 2.000, 0.001 ratio to root frequency
     const detune: number = -3;
     const partials: number = 256;
     
@@ -1570,7 +1611,7 @@ function initOscillators(): void {
             osc.id = ID; // prepend osc count to unique ID string
 
             // get values from VARIABILITY ENGINE
-            const {gainCalc, freqCalc, phi, phaze, timbFactor} = varyEngine(gain, frequency);
+            const {gainCalc, freqCalc, phi, phaze, timbFactor} = varyEngine(gain, ratio);
 
             // generate default waveform
             const real: Float32Array = new Float32Array(partials); // real coefficients
@@ -1644,7 +1685,7 @@ function initOscillators(): void {
             oscVoic.value = '2'; // 0 - 3, data adds 1 (plurals are additional voices to a first voice)
             oscType.value = 'triangle';
             oscPart.value = `${partials}`; // 4 - 4096
-            oscFreq.value = `${frequency}`; // 20 - 20,000
+            oscFreq.value = `${ratio}`; // 1 - 2, 0.001 step
             oscDetu.value = `${detune}`; // -24 - 24
         } else {
             console.error('parameter elements not found during initialization');
@@ -1763,7 +1804,7 @@ function initAnalysis(): void {
 function updateMacros(): boolean {
     // collects macro control input data, enforces ranges and adjusts scale on input data, updates marco global variables with sanitized data
     
-    if (macrosInitialized && masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+    if (macrosInitialized && masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
 
         // Master Gain
         let masterVal: number = Number(masterGain.value);
@@ -1777,6 +1818,18 @@ function updateMacros(): boolean {
         }
         // convert scale
         macros['master'] = masterVal/100;
+
+        // Root Frequency
+        let rootFreqVal: number = Number(rootFreq.value);
+        // enforce range
+        if (rootFreqVal > 2500) { // above maximum
+            rootFreqVal = 2500;
+        } else if (rootFreqVal < 80) { // below minimum
+            rootFreqVal = 80;
+        } else if (rootFreqVal % 1 !== 0) { // round up fractions
+            rootFreqVal = Math.ceil(rootFreqVal);
+        }
+        macros['RootFreq'] = rootFreqVal;
 
         // Master Pan
         let masterPanVal: number = Number(masterPan.value);
@@ -2013,26 +2066,26 @@ function updateOscillator(oscID: string): boolean {
             const oscDriv: HTMLInputElement | null = osc.querySelector('.drive');
             const oscDrCh: HTMLInputElement | null = osc.querySelector('.drive-character');
             const oscVoic: HTMLInputElement | null = osc.querySelector('.voices');
-            const oscFreq: HTMLInputElement | null = osc.querySelector('.frequency');
+            const oscRatio: HTMLInputElement | null = osc.querySelector('.frequency');
             const oscDetu: HTMLInputElement | null = osc.querySelector('.detune');
             const oscPart: HTMLInputElement | null = osc.querySelector('.partials');
             const oscType: HTMLInputElement | null = osc.querySelector('.type');
             
             // test oscilator element integrity + OSC ID
-            if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
+            if (oscGain && oscDriv && oscDrCh && oscVoic && oscRatio && oscDetu && oscPart && oscType) {
                 
                 // Oscillator properties
                 const gain: number = Number(oscGain.value); // 0 - 100
                 const drive: number = Number(oscDriv.value); // 0 - 10
                 const driveCharacter: string = oscDrCh.value;
                 const voices: number = Number(oscVoic.value);
-                const freq: number = Number(oscFreq.value);
+                const ratio: number = Number(oscRatio.value);
                 const detune: number = Number(oscDetu.value);
                 const partials: number = Number(oscPart.value);
                 const type: string = oscType.value;
 
                 // get values from VARIABILITY ENGINE
-                const {gainCalc, freqCalc, phi, phaze, timbFactor} = varyEngine(gain, freq);
+                const {gainCalc, freqCalc, phi, phaze, timbFactor} = varyEngine(gain, ratio);
 
                 // enforce ranges to validate user input and prevent variability engine from causing trouble
                 
@@ -2310,7 +2363,7 @@ function updateSequence(seqID: string): boolean {
 };
 
 function updateFX(): boolean {
-    if (FXInitialized && DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+    if (FXInitialized && DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amDepthControl && amLFOFreqControl && amLFOAmpControl) {
 
         // DryWet
         let dryWetVal: number = Number(DryWetFX.value); // -50 - 50
@@ -2332,7 +2385,6 @@ function updateFX(): boolean {
             dryWetVal = 1 + dryWetVal/DWrange;
         }
         FXdata['DryWet'] = dryWetVal;
-
 
         // EQUALIZER
 
@@ -2469,7 +2521,115 @@ function updateFX(): boolean {
         }
         // convert scale
         FXdata['DDL']['time'] = DDLTimeVal/1000; // millseconds to seconds
-        
+
+        // Modulation
+
+        // FM Ratio Control
+        let fmRatioVal: number = Number(fmRatioControl.value);
+        // enfore range
+        if (fmRatioVal > 100) { // above maximum
+            fmRatioVal = 100;
+        } else if (fmRatioVal < 1) { // below minimum
+            fmRatioVal = 1;
+        } else if (fmRatioVal % 1 !== 0) { // round up fractions
+            fmRatioVal = Math.ceil(fmRatioVal);
+        }
+        // convert scale
+        FXdata['FM']['ratio'] = fmRatioVal;
+
+        // FM Depth Control
+        let fmDepthVal: number = Number(fmDepthControl.value);
+        // enfore range
+        if (fmDepthVal > 100) { // above maximum
+            fmDepthVal = 100;
+        } else if (fmDepthVal < 0) { // below minimum
+            fmDepthVal = 0;
+        } else if (fmDepthVal % 1 !== 0) { // round up fractions
+            fmDepthVal = Math.ceil(fmDepthVal);
+        }
+        // convert scale
+        FXdata['FM']['depth'] = fmRatioVal;
+
+        // FM LFO Frequency
+        let fmLFOfreqVal: number = Number(fmLFOFreqControl.value);
+        // enfore range
+        if (fmLFOfreqVal > 100) { // above maximum
+            fmLFOfreqVal = 100;
+        } else if (fmLFOfreqVal < 1) { // below minimum
+            fmLFOfreqVal = 1;
+        } else if (fmLFOfreqVal % 1 !== 0) { // round up fractions
+            fmLFOfreqVal = Math.ceil(fmLFOfreqVal);
+        }
+        // convert scale
+        FXdata['FM']['LFOFreq'] = fmLFOfreqVal;
+
+        // FM LFO Amplitude
+        let fmLFOAmpVal: number = Number(fmLFOAmpControl.value);
+        // enfore range
+        if (fmLFOAmpVal > 100) { // above maximum
+            fmLFOAmpVal = 100;
+        } else if (fmLFOAmpVal < 1) { // below minimum
+            fmLFOAmpVal = 1;
+        } else if (fmLFOAmpVal % 1 !== 0) { // round up fractions
+            fmLFOAmpVal = Math.ceil(fmLFOAmpVal);
+        }
+        // convert scale
+        FXdata['FM']['LFOAmp'] = fmLFOAmpVal;
+
+        // AM Modulation
+
+        // FM Ratio Control
+        let amRatioVal: number = Number(amRatioControl.value);
+        // enfore range
+        if (amRatioVal > 100) { // above maximum
+            amRatioVal = 100;
+        } else if (amRatioVal < 1) { // below minimum
+            amRatioVal = 1;
+        } else if (amRatioVal % 1 !== 0) { // round up fractions
+            amRatioVal = Math.ceil(amRatioVal);
+        }
+        // convert scale
+        FXdata['AM']['ratio'] = amRatioVal;
+
+        // FM Depth Control
+        let amDepthVal: number = Number(amDepthControl.value);
+        // enfore range
+        if (amDepthVal > 100) { // above maximum
+            amDepthVal = 100;
+        } else if (amDepthVal < 0) { // below minimum
+            amDepthVal = 0;
+        } else if (amDepthVal % 1 !== 0) { // round up fractions
+            amDepthVal = Math.ceil(amDepthVal);
+        }
+        // convert scale
+        FXdata['AM']['depth'] = amDepthVal;
+
+        // FM LFO Frequency
+        let amLFOfreqVal: number = Number(amLFOFreqControl.value);
+        // enfore range
+        if (amLFOfreqVal > 100) { // above maximum
+            amLFOfreqVal = 100;
+        } else if (amLFOfreqVal < 1) { // below minimum
+            amLFOfreqVal = 1;
+        } else if (amLFOfreqVal % 1 !== 0) { // round up fractions
+            amLFOfreqVal = Math.ceil(amLFOfreqVal);
+        }
+        // convert scale
+        FXdata['AM']['LFOFreq'] = amLFOfreqVal;
+
+        // FM LFO Amplitude
+        let amLFOAmpVal: number = Number(amLFOAmpControl.value);
+        // enfore range
+        if (amLFOAmpVal > 100) { // above maximum
+            amLFOAmpVal = 100;
+        } else if (amLFOAmpVal < 1) { // below minimum
+            amLFOAmpVal = 1;
+        } else if (amLFOAmpVal % 1 !== 0) { // round up fractions
+            amLFOAmpVal = Math.ceil(amLFOAmpVal);
+        }
+        // convert scale
+        FXdata['AM']['LFOAmp'] = amLFOAmpVal;
+
         return true;
     } else {
         return false;
@@ -2819,6 +2979,15 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
     }
 };
 
+function setupFM(input: AudioNode, ratio: number, depth: number, LFOfreq: number, LFOAmp: number): AudioNode {
+    // frequency modulation effect
+    return input;
+};
+function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number, LFOAmp: number): AudioNode {
+    // amplitude modulation effect
+    return input;
+};
+
 function setupDDL(input: AudioNode, dryLevel: number, wetLevel: number, feedLevel: number, timeLevel: number): AudioNode {
     // dynamic delay line effect
     
@@ -2984,9 +3153,9 @@ function buildup(update = 'all'): void {
     
     // macros
     if (gotit) {
-        if (update === 'all') {
+        // always update macros data
+        if (update === 'all' || update === 'osc' || update === 'seq' || update === 'FX') {
             if (!updateMacros()) {gotit = false};
-            // console.log('updated macros');
         }
     }
     
@@ -3222,7 +3391,7 @@ function buildup(update = 'all'): void {
         endFX.gain.value = 1;
 
         const mix: GainNode = audioContext.createGain(); // dry + FX endpoint
-        const mixFactor: number = .5; // 1 max value / (dry + endFX) = 1 / 2 = .5
+        const mixFactor: number = .5; // max value / (dry + endFX) = 1 / 2 = .5
         mix.gain.value = mixFactor;
 
         // before FX
@@ -3245,25 +3414,24 @@ function buildup(update = 'all'): void {
         dry.connect(mix); // add to mix
         dry.connect(dryAnalysis); // dry analysis
 
-        // FX Processors R & D
-
-        // Modulation
-        //  - Ring Modulation (RM)
-        //  - Pulse Width Modulation (PWM)
-        //  - Frequency Modulation (FM)
-
-        // Stereoization
-        //  - Stereo Multiplier (doubler)
-        //  - Haas Effect (stereo delay)
-        //  - Stereo Panner
-
-        // Spatialization
-        //  - Dymanic Delay Line (DDL)
-        //  - Rverberation Module
-
-
         // FX Chain Route Map
-        // wet > DDL > 3 Pass Parametric EQ > endFX
+        // wet > FM > AM > DDL > 3 Pass Parametric EQ > endFX
+
+        // Frequency Modulation
+        // collect properties
+        const FMratio: number = FXdata['FM']['ratio'];
+        const FMdepth: number = FXdata['FM']['depth'];
+        const FMLFOfreq: number = FXdata['FM']['LFOFreq'];
+        const FMLFOAmp: number = FXdata['FM']['LFOAmp'];
+        const FM: AudioNode = setupFM(wet, FMratio, FMdepth, FMLFOfreq, FMLFOAmp);
+        
+        // Amplitude Modulation
+        // collect properties
+        const AMratio: number = FXdata['AM']['ratio'];
+        const AMdepth: number = FXdata['AM']['depth'];
+        const AMLFOfreq: number = FXdata['AM']['LFOFreq'];
+        const AMLFOAmp: number = FXdata['AM']['LFOAmp'];
+        const AM: AudioNode = setupAM(FM, AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
 
         // Dynamic Delay Line
         // collect DDL properties
@@ -3271,7 +3439,7 @@ function buildup(update = 'all'): void {
         const DDLWetLevel: number = FXdata['DDL']['wet']; // wet control
         const DDLFeedLevel: number = FXdata['DDL']['feed']; // feedback ammount (must be under 1 to decay)
         const DDLTimeLevel: number = FXdata['DDL']['time']; // seconds
-        const DDL: AudioNode = setupDDL(wet, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
+        const DDL: AudioNode = setupDDL(AM, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
 
         // 3 Pass Parametric Equalizer
         // input: AudioNode, b1: number, b2: number, b3: number, cutoff1: number, cutoff2: number, Q1: number, Q2: number
@@ -3285,12 +3453,12 @@ function buildup(update = 'all'): void {
         const EQ: AudioNode = setupEQ(DDL, b1, b2, b3, c1, c2, Q);
 
         // FX Chain Endpoint
-        EQ.connect(endFX);
+        EQ.connect(endFX); // endFX > mix
 
         // wet.connect(endFX); // bypass FX chain
 
         // Master Process Route Map
-        // Mix > 3Comp > Master Gain > clamp > out
+        // cut > 3Comp > Master Gain > clamp > out
 
         // 3Comp: generator dynamics system
         // -12 dB - -3 dB total range before brickwall
@@ -3570,7 +3738,7 @@ function sequencerEvent(event: Event): void {
                         renderLeveler(stages, levels, container);
                     }
                     // update all
-                    buildup();
+                    buildup('seq');
                 }
             } else {
                 console.log('seqID not found during leveler rerender');
@@ -3596,7 +3764,7 @@ function sequencerEvent(event: Event): void {
                         renderLeveler(stages, levels, container);
                     }
                     // update all
-                    buildup();
+                    buildup('seq');
                 }
             } else {
                 console.log('seqID not found during leveler rerender');
@@ -3613,10 +3781,50 @@ function oscillatorEvent(event: Event): void {
     // console.log('osc event');
     const target = event.target as HTMLElement;
     if (event.type === 'input' && target.classList.contains('type')) {
-        buildup('osc');
-    } else if (target.classList.contains('amplitude') || target.classList.contains('drive') || target.classList.contains('drive-character') || target.classList.contains('frequency') || target.classList.contains('voices') || target.classList.contains('detune') || target.classList.contains('partials')) {
+        // waveform type change
         buildup('osc');
     } else if (event.type === 'input' && target.classList.contains('knob-input')) {
+        // knob change
+        buildup('osc');
+    } else if (event.type === 'input' && target.classList.contains('harmonic-ratio')) {
+        // harmonic ratio value set
+        const element: HTMLInputElement | null | undefined = target.parentElement?.parentElement?.querySelector('.frequency');
+        if (element !== null && element !== undefined) {
+            const ratioElement = target as HTMLInputElement;
+            const str: string = ratioElement.value;
+            let ratio: number = 0;
+            if (str === 'tonic-root') {
+                ratio = 1;
+            } else if (str === 'dim-2nd') {
+                ratio = 2**(1/12);
+            } else if (str === 'nat-2nd') {
+                ratio = 2**(2/12);
+            } else if (str === 'min-3rd') {
+                ratio = 2**(3/12);
+            } else if (str === 'maj-3rd') {
+                ratio = 2**(4/12);
+            } else if (str === 'nat-4th') {
+                ratio = 2**(5/12);
+            } else if (str === 'dim-5th') {
+                ratio = 2**(6/12);
+            } else if (str === 'nat-5th') {
+                ratio = 2**(7/12);
+            } else if (str === 'aug-5th') {
+                ratio = 2**(8/12);
+            } else if (str === 'nat-6th') {
+                ratio = 2**(9/12);
+            } else if (str === 'min-7th') {
+                ratio = 2**(10/12);
+            } else if (str === 'maj-7th') {
+                ratio = 2**(11/12);
+            } else if (str === 'tonic-octave') {
+                ratio = 2;
+            }
+            element.value = `${ratio.toFixed(3)}`; // round to thousandths place
+            element.dispatchEvent(new Event('input', {bubbles: true}));
+        }
+    } else if (target.classList.contains('amplitude') || target.classList.contains('drive') || target.classList.contains('drive-character') || target.classList.contains('frequency') || target.classList.contains('voices') || target.classList.contains('detune') || target.classList.contains('partials')) {
+        // remainder
         buildup('osc');
     }
 };
@@ -3628,16 +3836,16 @@ async function setup(): Promise<void> {
     // test GUI integrity and initialize data and setup control listeners
 
     // test UI integrity
-    if (playBtn && stopBtn && breakerBtn && masterGain && masterPan && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && meterMaster && meterFX && meter1 && meter2 && meter3) {
+    if (playBtn && stopBtn && breakerBtn && masterGain && masterPan && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
 
         // load processor modules
         await getProcessorModules();
 
         // initialize structures
         initMacros();
+        initFX();
         initOscillators();
         initSequencers();
-        initFX();
         initAnalysis();
 
         // check correct initialization
@@ -3651,7 +3859,7 @@ async function setup(): Promise<void> {
         if (!macrosInitialized || !oscillatorsInitialized || !sequencersInitialized || !FXInitialized || !analysisInitialized) {return};
         
         // setup listeners for user controls
-        const latency: number = 100; // millisecs
+        const latency: number = 40; // millisecs
         let listening: boolean = true;
 
         // playback controls
@@ -3729,7 +3937,7 @@ async function setup(): Promise<void> {
         }
 
         // FX Chain
-        [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl].forEach((element) => {
+        [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmDepthControl, fmRatioControl, fmLFOAmpControl, fmLFOFreqControl, amDepthControl, amRatioControl, amLFOAmpControl, amLFOFreqControl].forEach((element) => {
             element.addEventListener('input', () => {
                 if (playback) {
                     clearTimeout(cache);
@@ -3744,7 +3952,7 @@ async function setup(): Promise<void> {
         });
 
         // loose knobs
-        [masterPan, masterGain, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
+        [masterPan, masterGain, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
             // controls master pan position
             element.addEventListener('input', () => {
                 if (listening && playback) {
@@ -3775,7 +3983,7 @@ const knobs: NodeListOf<HTMLElement> = document.querySelectorAll('.knob-containe
 const minDeg: number = -135; // Left rotation bound
 const maxDeg: number = 135;  // Right rotation bound
 const degRange: number = Math.abs(maxDeg - minDeg); // range of degree
-const knobSensitivity = 1; // Change value scale speed here
+const knobSensitivity = .75; // Change value scale speed here, scalar
 
 // Updates visual CSS variable rotation
 function renderKnob(degree: number, ID: string): void {
@@ -3786,6 +3994,18 @@ function renderKnob(degree: number, ID: string): void {
     const knob: HTMLElement | null | undefined = input.parentElement?.querySelector('.knob-dial');
     if (knob === null || knob === undefined) return;
     knob.style.setProperty('--knob-rotation', `${degree}deg`);
+};
+
+function percentPosition(initVal: number, minVal: number, maxVal: number, unitVal: number, positions: number): number {
+    // calculates percent position for conversion of distance into degree
+    let percPos: number = 0;
+    for (let i = minVal; i < maxVal + 1; i = i + unitVal) {
+        if (initVal === i) {
+            percPos = i/positions;
+            break;
+        }
+    }
+    return percPos;
 };
 
 // Initialize knob state on load
@@ -3802,16 +4022,10 @@ knobs.forEach((container) => {
     const minVal: number = Number(input.min);
     const unitVal: number = input.hasAttribute('step') ? Number(input.step) : 1; // value unit
     const positions: number = Math.abs(maxVal - minVal); // number of knob positions / unitval
+    const initVal: number = Number(input.value);
     
     // get initial position
-    let initVal: number = Number(input.value);
-    let percPos: number = 0;
-    for (let i = minVal; i < maxVal + 1; i = i + unitVal) {
-        if (initVal === i) {
-            percPos = Math.abs(i/positions);
-            break;
-        }
-    }
+    const percPos: number = percentPosition(initVal, minVal, maxVal, unitVal, positions);
 
     // render initial degree for knob
     let initDeg: number;
@@ -3837,22 +4051,18 @@ knobs.forEach((container) => {
         knob.addEventListener('dblclick', (event: Event) => {
             const target = event.target as HTMLElement;
             let numPos: number;
-            if (target.classList.contains('on-dbl-100')) {
-                numPos = 100;
-            } else if (target.classList.contains('on-dbl')) {
+            if (target.classList.contains('on-dbl')) { // set to 1
                 numPos = 1;
-            } else {
+            } else if (target.classList.contains('on-dbl-100')) { // set to 100
+                numPos = 100;
+            } else if (target.classList.contains('on-dbl-220')) { // set to 220
+                numPos = 220;
+            } else { // default to 0
                 numPos = 0;
             }
 
             // percentage position
-            percPos = 0;
-            for (let i = minVal; i < maxVal + 1; i = i + unitVal) {
-                if (numPos === i) {
-                    percPos = i/positions;
-                    break;
-                }
-            }
+            const percPos: number = percentPosition(numPos, minVal, maxVal, unitVal, positions);
 
             // use percentage position to calculate amount of knob position rotation for render
             let Degree: number;
@@ -3903,17 +4113,11 @@ knobs.forEach((container) => {
             const diff: number = Math.floor(dY / ppp * knobSensitivity); // without acceleration
             const dPos: number = diff * unitVal; // pixels/second * position/pixel = positions/second
 
-            initVal = Number(input.value); // update initial value
+            const initVal: number = Number(input.value); // update initial value
             const numPos: number = Math.max(minVal, Math.min(maxVal, initVal + dPos)); // position number: minVal to maxVal
 
             // percentage position
-            percPos = 0;
-            for (let i = minVal; i < maxVal + 1; i = i + unitVal) {
-                if (numPos === i) {
-                    percPos = i/positions;
-                    break;
-                }
-            }
+            const percPos: number = percentPosition(initVal, minVal, maxVal, unitVal, positions);
 
             // use percentage position to calculate amount of knob position rotation for render
             let Degree: number;
@@ -3947,15 +4151,10 @@ knobs.forEach((container) => {
             // console.log('input on knob');
             const event: HTMLInputElement = e.target as HTMLInputElement; // typecast EventTarget type into HTMLInputElement
             const numPos = Math.max(minVal, Math.min(maxVal, Number(event.value)));
+            const initVal: number = Number(input.value);
 
             // percentage position
-            percPos = 0;
-            for (let i = minVal; i < maxVal + 1; i = i + unitVal) {
-                if (numPos === i) {
-                    percPos = i/positions;
-                    break;
-                }
-            }
+            const percPos: number = percentPosition(initVal, minVal, maxVal, unitVal, positions);
 
             // use percentage position to calculate amount of knob position rotation for render
             let Degree: number;
