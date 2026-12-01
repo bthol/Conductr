@@ -836,6 +836,7 @@ let sequencers: { [key: string]: any } = {}; // stores parameters for each seque
 
 // Playback structures
 let voices: Array<OscillatorNode> = []; // stores voices generated with oscillator parameters
+let mods: Array<OscillatorNode> = []; // stores modulation sources to stop on breakdown
 let sequences: {[key:string]: ReturnType<typeof setTimeout> } = {}; // stores cache for sequencer schedule caches
 let sequencesGain: Array<GainNode> = []; // stores gain node for sequence for cancelling schdeuled transients
 let analysis: {[key: string]: Array<AnalyserNode>} = {}; // first index = oscillator or sequencer, second index = analyzer node for that oscillator
@@ -848,9 +849,6 @@ let oscillatorsInitialized: boolean = false; // boolean for testing initializati
 let sequencersInitialized: boolean = false; // boolean for testing initialization status
 let FXInitialized: boolean = false; // boolean for testing initialization status
 let analysisInitialized: boolean = false; // boolean for testing initialization status
-
-// file management request interception from main
-
 
 // DOM elements
 
@@ -1538,7 +1536,7 @@ function initFX(): void {
     FXdata['FM'] = {
         'ratio': 2,         // 1 - 100
         'depth': 0,         // 0 - 100
-        'LFOFreq': 10,      // 1 - 100
+        'LFOFreq': 5,      // 1 - 100
         'LFOAmp': 0,        // 0 - 100
     };
     FXdata['AM'] = {
@@ -1568,13 +1566,13 @@ function initFX(): void {
         // FM
         fmRatioControl.value = '2'; // 1 - 100
         fmDepthControl.value = '0'; // 0 - 100
-        fmLFOFreqControl.value = '10'; // 1 - 100
+        fmLFOFreqControl.value = '5'; // 1 - 100
         fmLFOAmpControl.value = '0'; // 0 - 100
     
         // AM
         amRatioControl.value = '1'; // 1 - 100
         amDepthControl.value = '0'; // 0 - 100
-        amLFOFreqControl.value = '10'; // 1 - 100
+        amLFOFreqControl.value = '5'; // 1 - 100
         amLFOAmpControl.value = '0'; // 0 - 100
 
     } else {
@@ -2548,7 +2546,7 @@ function updateFX(): boolean {
             fmDepthVal = Math.ceil(fmDepthVal);
         }
         // convert scale
-        FXdata['FM']['depth'] = fmRatioVal;
+        FXdata['FM']['depth'] = fmDepthVal;
 
         // FM LFO Frequency
         let fmLFOfreqVal: number = Number(fmLFOFreqControl.value);
@@ -2574,7 +2572,7 @@ function updateFX(): boolean {
             fmLFOAmpVal = Math.ceil(fmLFOAmpVal);
         }
         // convert scale
-        FXdata['FM']['LFOAmp'] = fmLFOAmpVal;
+        FXdata['FM']['LFOAmp'] = fmLFOAmpVal/100;
 
         // AM Modulation
 
@@ -2615,7 +2613,7 @@ function updateFX(): boolean {
             amLFOfreqVal = Math.ceil(amLFOfreqVal);
         }
         // convert scale
-        FXdata['AM']['LFOFreq'] = amLFOfreqVal;
+        FXdata['AM']['LFOFreq'] = amLFOfreqVal/100;
 
         // FM LFO Amplitude
         let amLFOAmpVal: number = Number(amLFOAmpControl.value);
@@ -2979,13 +2977,41 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
     }
 };
 
-function setupFM(input: AudioNode, ratio: number, depth: number, LFOfreq: number, LFOAmp: number): AudioNode {
+function setupFM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number): void {
+    
+    console.log(ratio);
+    console.log(depth);
+    console.log(LFOfreq);
+    console.log(LFOAmp);
+
     // frequency modulation effect
-    return input;
+    const modulator: OscillatorNode = audioContext.createOscillator();
+    const modGain: GainNode = audioContext.createGain();
+    modulator.type = 'sine';
+    modulator.frequency.value = macros['RootFreq'] * (1/ratio);
+    modGain.gain.value = depth;
+
+    const LFO: OscillatorNode = audioContext.createOscillator();
+    const LFOGain: GainNode = audioContext.createGain();
+    LFO.type = 'triangle';
+    LFO.frequency.value = LFOfreq / 25;
+    LFOGain.gain.value = LFOAmp * depth; // percentage of depth modulation
+    
+    // route nodes together
+    LFO.connect(LFOGain);
+    LFOGain.connect(modGain.gain);
+    modulator.connect(modGain);
+    
+    // store in structure for stopping
+    mods.push(modulator);
+    mods.push(LFO);
+
+    // connect to voices
+    voices.forEach((voice) => {modGain.connect(voice.frequency)});
 };
-function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number, LFOAmp: number): AudioNode {
+function setupAM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number): void {
     // amplitude modulation effect
-    return input;
+    // return input;
 };
 
 function setupDDL(input: AudioNode, dryLevel: number, wetLevel: number, feedLevel: number, timeLevel: number): AudioNode {
@@ -3103,6 +3129,8 @@ function setupEQ(input: AudioNode, b1: number, b2: number, b3: number, cutoff1: 
 function breakdown(): void {
     // mute all voices
     voices.forEach((osc) => { osc.stop(audioContext.currentTime) });
+    // stop all modulations
+    mods.forEach((osc) => { osc.stop(audioContext.currentTime) });
     // cancel all scheduled transients for sequencer ARS Envelope
     sequencesGain.forEach((gainNode) => { gainNode.gain.cancelScheduledValues(audioContext.currentTime) });
     // stop all sequences
@@ -3115,6 +3143,8 @@ function breakdown(): void {
     }
     // clear voices data
     voices = [];
+    // clear modulation data
+    mods = [];
     // clear sequences data
     sequences = {};
     sequencesGain = [];
@@ -3423,7 +3453,7 @@ function buildup(update = 'all'): void {
         const FMdepth: number = FXdata['FM']['depth'];
         const FMLFOfreq: number = FXdata['FM']['LFOFreq'];
         const FMLFOAmp: number = FXdata['FM']['LFOAmp'];
-        const FM: AudioNode = setupFM(wet, FMratio, FMdepth, FMLFOfreq, FMLFOAmp);
+        setupFM(FMratio, FMdepth, FMLFOfreq, FMLFOAmp); // setup modulation source
         
         // Amplitude Modulation
         // collect properties
@@ -3431,7 +3461,7 @@ function buildup(update = 'all'): void {
         const AMdepth: number = FXdata['AM']['depth'];
         const AMLFOfreq: number = FXdata['AM']['LFOFreq'];
         const AMLFOAmp: number = FXdata['AM']['LFOAmp'];
-        const AM: AudioNode = setupAM(FM, AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
+        setupAM(AMratio, AMdepth, AMLFOfreq, AMLFOAmp); // setup modulation source
 
         // Dynamic Delay Line
         // collect DDL properties
@@ -3439,7 +3469,7 @@ function buildup(update = 'all'): void {
         const DDLWetLevel: number = FXdata['DDL']['wet']; // wet control
         const DDLFeedLevel: number = FXdata['DDL']['feed']; // feedback ammount (must be under 1 to decay)
         const DDLTimeLevel: number = FXdata['DDL']['time']; // seconds
-        const DDL: AudioNode = setupDDL(AM, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
+        const DDL: AudioNode = setupDDL(wet, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
 
         // 3 Pass Parametric Equalizer
         // input: AudioNode, b1: number, b2: number, b3: number, cutoff1: number, cutoff2: number, Q1: number, Q2: number
@@ -3603,7 +3633,12 @@ function buildup(update = 'all'): void {
         
         // play voices
         for (const voice of voices) {
-            voice.start();
+            voice.start(audioContext.currentTime);
+        }
+        
+        // start modulation sources
+        for (const mod of mods) {
+            mod.start(audioContext.currentTime);
         }
     }
 };

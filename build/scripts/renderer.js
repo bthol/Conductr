@@ -689,6 +689,7 @@ let FXdata = {};
 let oscillators = {};
 let sequencers = {};
 let voices = [];
+let mods = [];
 let sequences = {};
 let sequencesGain = [];
 let analysis = {};
@@ -1054,7 +1055,7 @@ function initFX() {
     FXdata['FM'] = {
         'ratio': 2,
         'depth': 0,
-        'LFOFreq': 10,
+        'LFOFreq': 5,
         'LFOAmp': 0,
     };
     FXdata['AM'] = {
@@ -1077,11 +1078,11 @@ function initFX() {
         DDLTimeControl.value = '300';
         fmRatioControl.value = '2';
         fmDepthControl.value = '0';
-        fmLFOFreqControl.value = '10';
+        fmLFOFreqControl.value = '5';
         fmLFOAmpControl.value = '0';
         amRatioControl.value = '1';
         amDepthControl.value = '0';
-        amLFOFreqControl.value = '10';
+        amLFOFreqControl.value = '5';
         amLFOAmpControl.value = '0';
     }
     else {
@@ -1904,7 +1905,7 @@ function updateFX() {
         else if (fmDepthVal % 1 !== 0) {
             fmDepthVal = Math.ceil(fmDepthVal);
         }
-        FXdata['FM']['depth'] = fmRatioVal;
+        FXdata['FM']['depth'] = fmDepthVal;
         let fmLFOfreqVal = Number(fmLFOFreqControl.value);
         if (fmLFOfreqVal > 100) {
             fmLFOfreqVal = 100;
@@ -1926,7 +1927,7 @@ function updateFX() {
         else if (fmLFOAmpVal % 1 !== 0) {
             fmLFOAmpVal = Math.ceil(fmLFOAmpVal);
         }
-        FXdata['FM']['LFOAmp'] = fmLFOAmpVal;
+        FXdata['FM']['LFOAmp'] = fmLFOAmpVal / 100;
         let amRatioVal = Number(amRatioControl.value);
         if (amRatioVal > 100) {
             amRatioVal = 100;
@@ -1959,7 +1960,7 @@ function updateFX() {
         else if (amLFOfreqVal % 1 !== 0) {
             amLFOfreqVal = Math.ceil(amLFOfreqVal);
         }
-        FXdata['AM']['LFOFreq'] = amLFOfreqVal;
+        FXdata['AM']['LFOFreq'] = amLFOfreqVal / 100;
         let amLFOAmpVal = Number(amLFOAmpControl.value);
         if (amLFOAmpVal > 100) {
             amLFOAmpVal = 100;
@@ -2160,12 +2161,30 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
     }
 }
 ;
-function setupFM(input, ratio, depth, LFOfreq, LFOAmp) {
-    return input;
+function setupFM(ratio, depth, LFOfreq, LFOAmp) {
+    console.log(ratio);
+    console.log(depth);
+    console.log(LFOfreq);
+    console.log(LFOAmp);
+    const modulator = audioContext.createOscillator();
+    const modGain = audioContext.createGain();
+    modulator.type = 'sine';
+    modulator.frequency.value = macros['RootFreq'] * (1 / ratio);
+    modGain.gain.value = depth;
+    const LFO = audioContext.createOscillator();
+    const LFOGain = audioContext.createGain();
+    LFO.type = 'triangle';
+    LFO.frequency.value = LFOfreq / 25;
+    LFOGain.gain.value = LFOAmp * depth;
+    LFO.connect(LFOGain);
+    LFOGain.connect(modGain.gain);
+    modulator.connect(modGain);
+    mods.push(modulator);
+    mods.push(LFO);
+    voices.forEach((voice) => { modGain.connect(voice.frequency); });
 }
 ;
-function setupAM(input, ratio, depth, LFOfreq, LFOAmp) {
-    return input;
+function setupAM(ratio, depth, LFOfreq, LFOAmp) {
 }
 ;
 function setupDDL(input, dryLevel, wetLevel, feedLevel, timeLevel) {
@@ -2251,6 +2270,7 @@ function setupEQ(input, b1, b2, b3, cutoff1, cutoff2, Q) {
 ;
 function breakdown() {
     voices.forEach((osc) => { osc.stop(audioContext.currentTime); });
+    mods.forEach((osc) => { osc.stop(audioContext.currentTime); });
     sequencesGain.forEach((gainNode) => { gainNode.gain.cancelScheduledValues(audioContext.currentTime); });
     const sequenceKeys = Object.keys(sequences);
     for (const seqID of sequenceKeys) {
@@ -2262,6 +2282,7 @@ function breakdown() {
         node.port.postMessage({ 'action': 'deactivate' });
     }
     voices = [];
+    mods = [];
     sequences = {};
     sequencesGain = [];
     analysis = {};
@@ -2447,17 +2468,17 @@ function buildup(update = 'all') {
         const FMdepth = FXdata['FM']['depth'];
         const FMLFOfreq = FXdata['FM']['LFOFreq'];
         const FMLFOAmp = FXdata['FM']['LFOAmp'];
-        const FM = setupFM(wet, FMratio, FMdepth, FMLFOfreq, FMLFOAmp);
+        setupFM(FMratio, FMdepth, FMLFOfreq, FMLFOAmp);
         const AMratio = FXdata['AM']['ratio'];
         const AMdepth = FXdata['AM']['depth'];
         const AMLFOfreq = FXdata['AM']['LFOFreq'];
         const AMLFOAmp = FXdata['AM']['LFOAmp'];
-        const AM = setupAM(FM, AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
+        setupAM(AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
         const DDLDryLevel = FXdata['DDL']['dry'];
         const DDLWetLevel = FXdata['DDL']['wet'];
         const DDLFeedLevel = FXdata['DDL']['feed'];
         const DDLTimeLevel = FXdata['DDL']['time'];
-        const DDL = setupDDL(AM, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
+        const DDL = setupDDL(wet, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
         const b1 = FXdata['EQ']['b1'];
         const b2 = FXdata['EQ']['b2'];
         const b3 = FXdata['EQ']['b3'];
@@ -2550,7 +2571,10 @@ function buildup(update = 'all') {
             }
         }
         for (const voice of voices) {
-            voice.start();
+            voice.start(audioContext.currentTime);
+        }
+        for (const mod of mods) {
+            mod.start(audioContext.currentTime);
         }
     }
 }
