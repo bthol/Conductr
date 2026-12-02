@@ -2162,10 +2162,6 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
 }
 ;
 function setupFM(ratio, depth, LFOfreq, LFOAmp) {
-    console.log(ratio);
-    console.log(depth);
-    console.log(LFOfreq);
-    console.log(LFOAmp);
     const modulator = audioContext.createOscillator();
     const modGain = audioContext.createGain();
     modulator.type = 'sine';
@@ -2184,7 +2180,26 @@ function setupFM(ratio, depth, LFOfreq, LFOAmp) {
     voices.forEach((voice) => { modGain.connect(voice.frequency); });
 }
 ;
-function setupAM(ratio, depth, LFOfreq, LFOAmp) {
+function setupAM(input, ratio, depth, LFOfreq, LFOAmp) {
+    const modulator = audioContext.createOscillator();
+    const modGain = audioContext.createGain();
+    modulator.type = 'sine';
+    modulator.frequency.value = macros['RootFreq'] * (ratio / 100);
+    modGain.gain.value = depth;
+    const LFO = audioContext.createOscillator();
+    const LFOGain = audioContext.createGain();
+    LFO.type = 'triangle';
+    LFO.frequency.value = LFOfreq;
+    LFOGain.gain.value = LFOAmp * (depth / 25);
+    const output = audioContext.createGain();
+    LFO.connect(LFOGain);
+    LFOGain.connect(modulator.frequency);
+    modulator.connect(modGain);
+    input.connect(output);
+    modGain.connect(output.gain);
+    mods.push(modulator);
+    mods.push(LFO);
+    return output;
 }
 ;
 function setupDDL(input, dryLevel, wetLevel, feedLevel, timeLevel) {
@@ -2473,12 +2488,12 @@ function buildup(update = 'all') {
         const AMdepth = FXdata['AM']['depth'];
         const AMLFOfreq = FXdata['AM']['LFOFreq'];
         const AMLFOAmp = FXdata['AM']['LFOAmp'];
-        setupAM(AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
+        const AM = setupAM(wet, AMratio, AMdepth, AMLFOfreq, AMLFOAmp);
         const DDLDryLevel = FXdata['DDL']['dry'];
         const DDLWetLevel = FXdata['DDL']['wet'];
         const DDLFeedLevel = FXdata['DDL']['feed'];
         const DDLTimeLevel = FXdata['DDL']['time'];
-        const DDL = setupDDL(wet, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
+        const DDL = setupDDL(AM, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
         const b1 = FXdata['EQ']['b1'];
         const b2 = FXdata['EQ']['b2'];
         const b3 = FXdata['EQ']['b3'];

@@ -2978,12 +2978,6 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
 };
 
 function setupFM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number): void {
-    
-    console.log(ratio);
-    console.log(depth);
-    console.log(LFOfreq);
-    console.log(LFOAmp);
-
     // frequency modulation effect
     const modulator: OscillatorNode = audioContext.createOscillator();
     const modGain: GainNode = audioContext.createGain();
@@ -3009,9 +3003,36 @@ function setupFM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number):
     // connect to voices
     voices.forEach((voice) => {modGain.connect(voice.frequency)});
 };
-function setupAM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number): void {
+
+function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number, LFOAmp: number): GainNode {
     // amplitude modulation effect
-    // return input;
+    const modulator: OscillatorNode = audioContext.createOscillator();
+    const modGain: GainNode = audioContext.createGain();
+    modulator.type = 'sine';
+    modulator.frequency.value = macros['RootFreq'] * (ratio/100);
+    modGain.gain.value = depth;
+
+    const LFO: OscillatorNode = audioContext.createOscillator();
+    const LFOGain: GainNode = audioContext.createGain();
+    LFO.type = 'triangle';
+    LFO.frequency.value = LFOfreq;
+    LFOGain.gain.value = LFOAmp * (depth / 25); // percentage of depth modulation
+
+    const output: GainNode = audioContext.createGain();
+    
+    // route nodes together
+    LFO.connect(LFOGain);
+    LFOGain.connect(modulator.frequency);
+    modulator.connect(modGain);
+
+    input.connect(output); // route signal through
+    modGain.connect(output.gain); // apply modulation to signal
+
+    // store in structure for stopping
+    mods.push(modulator);
+    mods.push(LFO);
+
+    return output;
 };
 
 function setupDDL(input: AudioNode, dryLevel: number, wetLevel: number, feedLevel: number, timeLevel: number): AudioNode {
@@ -3461,7 +3482,7 @@ function buildup(update = 'all'): void {
         const AMdepth: number = FXdata['AM']['depth'];
         const AMLFOfreq: number = FXdata['AM']['LFOFreq'];
         const AMLFOAmp: number = FXdata['AM']['LFOAmp'];
-        setupAM(AMratio, AMdepth, AMLFOfreq, AMLFOAmp); // setup modulation source
+        const AM: GainNode = setupAM(wet, AMratio, AMdepth, AMLFOfreq, AMLFOAmp); // setup modulation source
 
         // Dynamic Delay Line
         // collect DDL properties
@@ -3469,7 +3490,7 @@ function buildup(update = 'all'): void {
         const DDLWetLevel: number = FXdata['DDL']['wet']; // wet control
         const DDLFeedLevel: number = FXdata['DDL']['feed']; // feedback ammount (must be under 1 to decay)
         const DDLTimeLevel: number = FXdata['DDL']['time']; // seconds
-        const DDL: AudioNode = setupDDL(wet, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
+        const DDL: AudioNode = setupDDL(AM, DDLDryLevel, DDLWetLevel, DDLFeedLevel, DDLTimeLevel);
 
         // 3 Pass Parametric Equalizer
         // input: AudioNode, b1: number, b2: number, b3: number, cutoff1: number, cutoff2: number, Q1: number, Q2: number
