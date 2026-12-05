@@ -3,20 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
     <title>ConductR</title>
-    <!-- website favicon stuff -->
-    <!-- <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+    <!-- favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
-    <link rel="manifest" href="./assets/icons/site.webmanifest"> -->
+    <!-- manifest -->
+    <link rel="manifest" href="./assets/icons/site.webmanifest">
+    <!-- scripts -->
     <script defer src="./build/scripts/renderer.js"></script>
+    <!-- stylesheets -->
     <link rel="stylesheet" href="./build/public/style.css">
 </head>
 <body id="root">
-
-    <!--CMAJ: 261.63, 329.63, 392.00 -->
-    <!--CMAJ: 65.4075, 82.4075, 98.0 -->
     <div class="panel">
         <img id="conductr-image" src="./assets/icons/android-chrome-512x512.png" alt="Logo"/>
         <div>
@@ -1254,9 +1253,9 @@
                             <div>
                                 <!-- Pan position modifier -->
                                 <div class="knob-container">
-                                    <div>Stereo Pan</div>
+                                    <div>Delta</div>
                                     <div><div class="knob-dial"></div></div>
-                                    <input id="master-pan" class="knob-input second-border" type="number" placeholder="stereo pan" min="-50" max="50" value="0">
+                                    <input id="circuit-delta" class="knob-input second-border" type="number" placeholder="rate of change" min="-50" max="50" value="0">
                                 </div>
                             </div>
                         </div>

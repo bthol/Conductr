@@ -4,7 +4,7 @@ window.electronAPI.res((cmd) => {
     if (cmd === 'save-macros' && macrosInitialized) {
         const m = {
             'master': masterGain.value,
-            'pan': masterPan.value,
+            'delta': seqDelta.value,
             'tempo': masterTempo.value,
             'beatsPerMeasure': masterMeasure.value,
             'driveMult': DMControl.value,
@@ -148,6 +148,18 @@ window.electronAPI.res((cmd) => {
                 'wet': DDLWetControl.value,
                 'feed': DDLFeedControl.value,
                 'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
             }
         };
         const data = [f];
@@ -157,7 +169,7 @@ window.electronAPI.res((cmd) => {
     else if (cmd === 'save-all' && macrosInitialized && oscillatorsInitialized && sequencersInitialized && FXInitialized) {
         const m = {
             'master': masterGain.value,
-            'pan': masterPan.value,
+            'delta': seqDelta.value,
             'tempo': masterTempo.value,
             'beatsPerMeasure': masterMeasure.value,
             'driveMult': DMControl.value,
@@ -300,9 +312,9 @@ window.electronAPI.open((data, dir) => {
         if (directory === 'macros') {
             const a = object[0];
             if (a !== undefined) {
-                if (masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
                     masterGain.value = a['master'];
-                    masterPan.value = a['pan'];
+                    seqDelta.value = a['delta'];
                     masterTempo.value = a['tempo'];
                     masterMeasure.value = a['beatsPerMeasure'];
                     DMControl.value = a['driveMult'];
@@ -313,7 +325,7 @@ window.electronAPI.open((data, dir) => {
                     SControl.value = a['Sustain'];
                     LControl.value = a['Attack'];
                     TControl.value = a['Release'];
-                    [masterGain, masterPan, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -478,7 +490,15 @@ window.electronAPI.open((data, dir) => {
                     DDLWetControl.value = b['DDL']['wet'];
                     DDLFeedControl.value = b['DDL']['feed'];
                     DDLTimeControl.value = b['DDL']['time'];
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl].forEach((element) => {
+                    fmRatioControl.value = b['FM']['ratio'];
+                    fmDepthControl.value = b['FM']['depth'];
+                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
+                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
+                    amRatioControl.value = b['AM']['ratio'];
+                    amDepthControl.value = b['AM']['depth'];
+                    amLFOFreqControl.value = b['AM']['LFOFreq'];
+                    amLFOAmpControl.value = b['AM']['LFOAmp'];
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -500,9 +520,9 @@ window.electronAPI.open((data, dir) => {
             const c = object[2];
             const d = object[3];
             if (a !== undefined && b !== undefined && c !== undefined && d !== undefined) {
-                if (masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
                     masterGain.value = a['master'];
-                    masterPan.value = a['pan'];
+                    seqDelta.value = a['delta'];
                     masterTempo.value = a['tempo'];
                     masterMeasure.value = a['beatsPerMeasure'];
                     DMControl.value = a['driveMult'];
@@ -513,7 +533,7 @@ window.electronAPI.open((data, dir) => {
                     SControl.value = a['Sustain'];
                     LControl.value = a['Attack'];
                     TControl.value = a['Release'];
-                    [masterGain, masterPan, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -709,7 +729,7 @@ const breakerBtn = document.getElementById('breaker');
 const playBtn = document.getElementById('play-btn');
 const stopBtn = document.getElementById('stop-btn');
 const masterGain = document.getElementById('master-gain');
-const masterPan = document.getElementById('master-pan');
+const seqDelta = document.getElementById('circuit-delta');
 const masterTempo = document.getElementById('master-tempo');
 const masterMeasure = document.getElementById('master-beat-per-measure');
 const DryWetFX = document.getElementById('dry-wet-fx');
@@ -1004,7 +1024,7 @@ function LUFSLevel(input, root, selector) {
 function initMacros() {
     macros['master'] = 1;
     macros['RootFreq'] = 220;
-    macros['pan'] = 0;
+    macros['delta'] = 1;
     macros['tempo'] = 128;
     macros['beatsPerMeasure'] = 4;
     macros['FortePiano'] = 4;
@@ -1015,10 +1035,10 @@ function initMacros() {
     macros['Attack'] = 3;
     macros['Release'] = 10;
     macros['Sustain'] = 3.5;
-    if (masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+    if (masterGain && rootFreq && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
         masterGain.value = '100';
         rootFreq.value = '220';
-        masterPan.value = '0';
+        seqDelta.value = '0';
         masterTempo.value = '128';
         masterMeasure.value = '4';
         DMControl.value = '0';
@@ -1244,7 +1264,7 @@ function initAnalysis() {
 }
 ;
 function updateMacros() {
-    if (macrosInitialized && masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+    if (macrosInitialized && masterGain && rootFreq && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
         let masterVal = Number(masterGain.value);
         if (masterVal > 100) {
             masterVal = 100;
@@ -1267,17 +1287,31 @@ function updateMacros() {
             rootFreqVal = Math.ceil(rootFreqVal);
         }
         macros['RootFreq'] = rootFreqVal;
-        let masterPanVal = Number(masterPan.value);
-        if (masterPanVal > 50) {
-            masterPanVal = 50;
+        let seqDeltaVal = Number(seqDelta.value);
+        if (seqDeltaVal > 50) {
+            seqDeltaVal = 50;
         }
-        else if (masterPanVal < -50) {
-            masterPanVal = -50;
+        else if (seqDeltaVal < -50) {
+            seqDeltaVal = -50;
         }
-        else if (masterPanVal % 1 !== 0) {
-            masterPanVal = Math.ceil(masterPanVal);
+        else if (seqDeltaVal % 1 !== 0) {
+            seqDeltaVal = Math.ceil(seqDeltaVal);
         }
-        macros['pan'] = masterPanVal;
+        if (seqDeltaVal === 0) {
+            macros['delta'] = 1;
+        }
+        else if (seqDeltaVal > 0) {
+            macros['delta'] = 1 + seqDeltaVal / 50;
+        }
+        else if (seqDeltaVal < 0) {
+            const product = 1 + seqDeltaVal / 50;
+            if (product === 0) {
+                macros['delta'] = 0.2;
+            }
+            else {
+                macros['delta'] = product;
+            }
+        }
         let tempoVal = Number(masterTempo.value);
         if (tempoVal > 200) {
             tempoVal = 200;
@@ -2041,15 +2075,17 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
         const whole = Amac + Rmac + Smac;
         const interTransient = .00005;
         const stageSeconds = stageDuration / 1000;
-        const A = Amac / whole * (stageSeconds - 3 * interTransient);
-        const R = Rmac / whole * (stageSeconds - 3 * interTransient);
-        const S = Smac / whole * (stageSeconds - 3 * interTransient);
+        const stageSecondsTrim = stageSeconds - 3 * interTransient;
+        const A = Amac / whole * stageSecondsTrim;
+        const R = Rmac / whole * stageSecondsTrim;
+        const S = Smac / whole * stageSecondsTrim;
         const Astart = interTransient / 2;
         const Rstart = Astart + A + interTransient;
-        const Sstart = Rstart + R + interTransient;
-        const sectionCondition = A >= .0005 && R >= .0005 && S >= .0005;
-        const durationCondition = stageSeconds === interTransient * 3 + A + R + S;
+        const sectionCondition = A >= .05 && R >= .05 && S >= .05;
+        const durationCondition = Math.abs(stageSeconds - (interTransient * 3 + A + R + S)) < .5 * 10 ** (-10);
         const envelopeEnabled = sectionCondition && durationCondition;
+        const delta = macros['delta'];
+        const timeConstant = stageSeconds / (25 * delta);
         if (ampMod !== 0) {
             const amp = ampLvls[0];
             if (amp !== undefined) {
@@ -2059,7 +2095,6 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                     const current = audioContext.currentTime;
                     gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A / 4);
                     gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R / 4);
-                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)), current + Sstart, S / 4);
                 }
                 else if (envelopeEnabled && expMac < 0) {
                     const initGain = 1 - envelope;
@@ -2067,17 +2102,16 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                     const current = audioContext.currentTime;
                     gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A / 4);
                     gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R / 4);
-                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)), current + Sstart, S / 4);
                 }
                 else {
-                    gainNode.gain.value = amp;
+                    gainNode.gain.setTargetAtTime(amp, audioContext.currentTime, timeConstant);
                 }
             }
         }
         if (filtMod !== 0) {
             const filter = filtLvls[0];
             if (filter !== undefined) {
-                filterNode.frequency.value = cutoff + filter;
+                filterNode.frequency.setTargetAtTime(cutoff + filter, audioContext.currentTime, timeConstant);
             }
         }
         if (freqMod !== 0) {
@@ -2086,14 +2120,14 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                 oscs.forEach((osc) => {
                     if (Math.abs(root * ratio - root) < minFreqDelta) {
                         if (ratio > 1) {
-                            osc.frequency.value = root + minFreqDelta;
+                            osc.frequency.setTargetAtTime(root + minFreqDelta, audioContext.currentTime, timeConstant);
                         }
                         else {
-                            osc.frequency.value = root - minFreqDelta;
+                            osc.frequency.setTargetAtTime(root - minFreqDelta, audioContext.currentTime, timeConstant);
                         }
                     }
                     else {
-                        osc.frequency.value = root * ratio;
+                        osc.frequency.setTargetAtTime(root * ratio, audioContext.currentTime, timeConstant);
                     }
                 });
             }
@@ -2109,7 +2143,6 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                         const current = audioContext.currentTime;
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A / 4);
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R / 4);
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)), current + Sstart, S / 4);
                     }
                     else if (envelopeEnabled && expMac < 0) {
                         const initGain = 1 - envelope;
@@ -2117,17 +2150,16 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                         const current = audioContext.currentTime;
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A / 4);
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R / 4);
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)), current + Sstart, S / 4);
                     }
                     else {
-                        gainNode.gain.value = amp;
+                        gainNode.gain.setTargetAtTime(amp, audioContext.currentTime, timeConstant);
                     }
                 }
             }
             if (filtMod !== 0) {
                 const filter = filtLvls[stage];
                 if (filter !== undefined) {
-                    filterNode.frequency.value = cutoff + filter;
+                    filterNode.frequency.setTargetAtTime(cutoff + filter, audioContext.currentTime, timeConstant);
                 }
             }
             if (freqMod !== 0) {
@@ -2136,14 +2168,14 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
                     oscs.forEach((osc) => {
                         if (Math.abs(root * ratio - root) < minFreqDelta) {
                             if (ratio > 1) {
-                                osc.frequency.value = root + minFreqDelta;
+                                osc.frequency.setTargetAtTime(root + minFreqDelta, audioContext.currentTime, timeConstant);
                             }
                             else {
-                                osc.frequency.value = root - minFreqDelta;
+                                osc.frequency.setTargetAtTime(root - minFreqDelta, audioContext.currentTime, timeConstant);
                             }
                         }
                         else {
-                            osc.frequency.value = root * ratio;
+                            osc.frequency.setTargetAtTime(root * ratio, audioContext.currentTime, timeConstant);
                         }
                     });
                 }
@@ -2780,7 +2812,7 @@ function oscillatorEvent(event) {
 ;
 let cache = setTimeout(() => { }, 0);
 async function setup() {
-    if (playBtn && stopBtn && breakerBtn && masterGain && masterPan && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
+    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
         await getProcessorModules();
         initMacros();
         initFX();
@@ -2869,7 +2901,7 @@ async function setup() {
                 }
             });
         });
-        [masterPan, masterGain, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
+        [masterGain, seqDelta, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
             element.addEventListener('input', () => {
                 if (listening && playback) {
                     clearTimeout(cache);

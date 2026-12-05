@@ -19,7 +19,7 @@ window.electronAPI.res((cmd) => {
         // collect preset data
         const m = {
             'master': masterGain.value,
-            'pan': masterPan.value,
+            'delta': seqDelta.value,
             'tempo': masterTempo.value,
             'beatsPerMeasure': masterMeasure.value,
             'driveMult': DMControl.value,
@@ -174,6 +174,18 @@ window.electronAPI.res((cmd) => {
                 'wet': DDLWetControl.value,
                 'feed': DDLFeedControl.value,
                 'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
             }
         };
         // package preset data
@@ -189,7 +201,7 @@ window.electronAPI.res((cmd) => {
         // macros
         const m = {
             'master': masterGain.value,
-            'pan': masterPan.value,
+            'delta': seqDelta.value,
             'tempo': masterTempo.value,
             'beatsPerMeasure': masterMeasure.value,
             'driveMult': DMControl.value,
@@ -348,10 +360,10 @@ window.electronAPI.open((data, dir) => {
                 // assign data from file
 
                 // macros
-                if (masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
                     
                     masterGain.value = a['master']; // 0 - 100
-                    masterPan.value = a['pan']; // -50 - 50
+                    seqDelta.value = a['delta']; // -50 - 50
                     masterTempo.value = a['tempo']; // 1 - 200
                     masterMeasure.value = a['beatsPerMeasure']; // 1 - 100
 
@@ -367,7 +379,7 @@ window.electronAPI.open((data, dir) => {
                     TControl.value = a['Release']; // 1 - 10
 
                     // dispatch events
-                    [masterGain, masterPan, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -561,9 +573,19 @@ window.electronAPI.open((data, dir) => {
                     DDLWetControl.value = b['DDL']['wet']; // 0 - 100
                     DDLFeedControl.value = b['DDL']['feed']; // 1 - 99 
                     DDLTimeControl.value = b['DDL']['time']; // 0 - 3000 milliseconds
+                    // FM
+                    fmRatioControl.value = b['FM']['ratio']; // 1 - 100
+                    fmDepthControl.value = b['FM']['depth']; // 0 - 100
+                    fmLFOFreqControl.value = b['FM']['LFOFreq']; // 1 - 100
+                    fmLFOAmpControl.value = b['FM']['LFOAmp']; // 0 - 100
+                    // AM
+                    amRatioControl.value = b['AM']['ratio']; // 1 - 100
+                    amDepthControl.value = b['AM']['depth']; // 0 - 100
+                    amLFOFreqControl.value = b['AM']['LFOFreq']; // 1 - 100
+                    amLFOAmpControl.value = b['AM']['LFOAmp']; // 0 - 100
 
                     // dispatch events
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl].forEach((element) => {
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -589,10 +611,10 @@ window.electronAPI.open((data, dir) => {
                 // assign data from file
 
                 // macros
-                if (masterGain && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
                     
                     masterGain.value = a['master']; // 0 - 100
-                    masterPan.value = a['pan']; // -50 - 50
+                    seqDelta.value = a['delta']; // -50 - 50
                     masterTempo.value = a['tempo']; // 1 - 200
                     masterMeasure.value = a['beatsPerMeasure']; // 1 - 100
 
@@ -608,7 +630,7 @@ window.electronAPI.open((data, dir) => {
                     TControl.value = a['Release']; // 1 - 10
 
                     // dispatch events
-                    [masterGain, masterPan, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -865,7 +887,7 @@ const playBtn: HTMLElement | null = document.getElementById('play-btn');
 const stopBtn: HTMLElement | null = document.getElementById('stop-btn');
 
 const masterGain = document.getElementById('master-gain') as HTMLInputElement; // Master Gain out
-const masterPan = document.getElementById('master-pan') as HTMLInputElement; // Master Stereo Pan
+const seqDelta = document.getElementById('circuit-delta') as HTMLInputElement; // Rate of Change for sequencer
 const masterTempo = document.getElementById('master-tempo') as HTMLInputElement; // Tempo = Beats per Minute
 const masterMeasure = document.getElementById('master-beat-per-measure') as HTMLInputElement; // Time Signature = Beats per Measure
 
@@ -1472,7 +1494,7 @@ function initMacros(): void {
     // player control macros
     macros['master'] = 1; // 0 - 1
     macros['RootFreq'] = 220; // 80 - 2500 hz
-    macros['pan'] = 0; // -50 - 50
+    macros['delta'] = 1; // .02 - 2
     macros['tempo'] = 128; // 1 - 200
     macros['beatsPerMeasure'] = 4; // 1 - 100
 
@@ -1490,10 +1512,10 @@ function initMacros(): void {
     
     // display
 
-    if (masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+    if (masterGain && rootFreq && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
         masterGain.value = '100'; // 0 - 100
         rootFreq.value = '220'; // 80 - 2500 hz
-        masterPan.value = '0'; // -50 - 50
+        seqDelta.value = '0'; // -50 - 50
         masterTempo.value = '128'; // 1 - 200
         masterMeasure.value = '4'; // 1 - 100
 
@@ -1802,7 +1824,7 @@ function initAnalysis(): void {
 function updateMacros(): boolean {
     // collects macro control input data, enforces ranges and adjusts scale on input data, updates marco global variables with sanitized data
     
-    if (macrosInitialized && masterGain && rootFreq && masterPan && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
+    if (macrosInitialized && masterGain && rootFreq && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) { // test element integrity
 
         // Master Gain
         let masterVal: number = Number(masterGain.value);
@@ -1827,20 +1849,31 @@ function updateMacros(): boolean {
         } else if (rootFreqVal % 1 !== 0) { // round up fractions
             rootFreqVal = Math.ceil(rootFreqVal);
         }
-        macros['RootFreq'] = rootFreqVal;
+        macros['RootFreq'] = rootFreqVal; // no conversion necessary
 
-        // Master Pan
-        let masterPanVal: number = Number(masterPan.value);
+        // Sequencer Delta
+        let seqDeltaVal: number = Number(seqDelta.value);
         // enforce range
-        if (masterPanVal > 50) { // above maximum
-            masterPanVal = 50;
-        } else if (masterPanVal < -50) { // below minimum
-            masterPanVal = -50;
-        } else if (masterPanVal % 1 !== 0) { // round fractions up
-            masterPanVal = Math.ceil(masterPanVal);
+        if (seqDeltaVal > 50) { // above maximum
+            seqDeltaVal = 50;
+        } else if (seqDeltaVal < -50) { // below minimum
+            seqDeltaVal = -50;
+        } else if (seqDeltaVal % 1 !== 0) { // round fractions up
+            seqDeltaVal = Math.ceil(seqDeltaVal);
         }
         // convert scale
-        macros['pan'] = masterPanVal; // no conversion necessary
+        if (seqDeltaVal === 0) {
+            macros['delta'] = 1;
+        } else if (seqDeltaVal > 0) {
+            macros['delta'] = 1 + seqDeltaVal/50;
+        } else if (seqDeltaVal < 0) {
+            const product: number =  1 + seqDeltaVal/50;
+            if (product === 0) {
+                macros['delta'] = 0.2;
+            } else {
+                macros['delta'] = product;
+            }
+        }
 
         // Master Tempo
         let tempoVal: number = Number(masterTempo.value);
@@ -2634,7 +2667,7 @@ function updateFX(): boolean {
     }
 };
 
-// setup functions
+// setup functions (helper functions for buildup process)
 function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:AudioNode): BiquadFilterNode | boolean {
     if (sequencersInitialized) {
         // setup sequencer
@@ -2763,24 +2796,31 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
         const whole: number = Amac + Rmac + Smac; // use summation as whole to prevent any value from exceeding maximum
         const interTransient: number = .00005; // time in seconds for transition into and out of transient curve in section (1/2 for either end)
         const stageSeconds: number = stageDuration/1000; // stage duration in seconds
-        const A: number = Amac/whole * (stageSeconds - 3*interTransient); // percentage of stage duration in seconds for attack transient section
-        const R: number = Rmac/whole * (stageSeconds - 3*interTransient); // percentage of stage duration in seconds for release transient section
-        const S: number = Smac/whole * (stageSeconds - 3*interTransient); // percentage of stage duration in seconds for sustain transient section
+        const stageSecondsTrim: number = stageSeconds - 3*interTransient; // trim intertransient spacing
+        
+        // transient section is some percentage of the total seconds in a stage
+        const A: number = Amac/whole * stageSecondsTrim; // attack transient section druation in seconds
+        const R: number = Rmac/whole * stageSecondsTrim; // release transient section druation in seconds
+        const S: number = Smac/whole * stageSecondsTrim; // sustain transient section druation in seconds
         
         // interTransient/2 | A section | interTransient/2 | interTransient/2 | R section | interTransient/2 | interTransient/2 | S section | interTransient/2
         const Astart: number = interTransient/2; // start delay in seconds for A transient section
         const Rstart: number = Astart + A + interTransient; // start delay in seconds for R transient section
-        const Sstart: number = Rstart + R + interTransient; // start delay in seconds for S transient section
+        // const Sstart: number = Rstart + R + interTransient; // start delay in seconds for S transient section
         
-        // no section is less than 1 millisecond
-        const sectionCondition: boolean = A >= .0005 && R >= .0005 && S >= .0005;
-        // total duration of section equals duration of stage
-        const durationCondition: boolean = stageSeconds === interTransient*3 + A + R + S;
+        // no section is less than minimum milliseconds
+        const sectionCondition: boolean = A >= .05 && R >= .05 && S >= .05;
+        // total of transient sections equals duration of stage
+        const durationCondition: boolean = Math.abs(stageSeconds - (interTransient*3 + A + R + S)) < .5 * 10**(-10);
         // enable envelope by conditions
         const envelopeEnabled: boolean = sectionCondition && durationCondition;
 
-        // console.log(`stage: ${stageSeconds}`);
-        // console.log(`sum: ${interTransient*3 + A + R + S}`);
+        // console.log(seqID);
+        // console.log(`duration: ${durationCondition}, section: ${sectionCondition}`);
+        // console.log(`cond1: ${stageSeconds}, cond2: ${interTransient*3 + A + R + S}`);
+
+        const delta: number = macros['delta']; // .02 - 2, controls pitch change rate
+        const timeConstant: number = stageSeconds/(25*delta); // uses delta to calculate time constant for setTargetAtTime
 
         // First Stage of Sequence
 
@@ -2791,49 +2831,49 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                 // first stage of ARS Amp envelope
                 if (envelopeEnabled && expMac > 0) {
 
-                        // positive envelope mode
-                        const initGain: number = 1 - envelope;
-                        const gainChange: number = initGain - amp;
-                        const current = audioContext.currentTime;
+                    // positive envelope mode
+                    const initGain: number = 1 - envelope;
+                    const gainChange: number = initGain - amp;
+                    const current = audioContext.currentTime;
 
-                        // console.log('Positive Envelope Mode');
-                        // console.log(`A: ${A*1000 | 0} R: ${R*1000 | 0} S: ${S*1000 | 0}`);
-                        // console.log(`amp: ${amp}, envelope: ${envelope}, initial gain: ${initGain}, gain change: ${gainChange}`);
+                    // console.log('Positive Envelope Mode');
+                    // console.log(`A: ${A*1000 | 0} R: ${R*1000 | 0} S: ${S*1000 | 0}`);
+                    // console.log(`amp: ${amp}, envelope: ${envelope}, initial gain: ${initGain}, gain change: ${gainChange}`);
 
-                        // Attack
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A/4);
-                        
-                        // Release
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
-                        
-                        // Sustain
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
+                    // Attack
+                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A/4);
+                    
+                    // Release
+                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
+                    
+                    // Sustain
+                    // gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
 
-                    } else if (envelopeEnabled && expMac < 0) {
+                } else if (envelopeEnabled && expMac < 0) {
 
-                        // negative envelope mode (default)
-                        const initGain: number = 1 - envelope;
-                        const gainChange: number = amp - initGain;
+                    // negative envelope mode (default)
+                    const initGain: number = 1 - envelope;
+                    const gainChange: number = amp - initGain;
 
-                        // console.log('Negative Envelope Mode');
-                        // console.log(`A: ${A*1000 | 0} R: ${R*1000 | 0} S: ${S*1000 | 0}`);
-                        // console.log(`amp: ${amp}, envelope: ${envelope}, initial gain: ${initGain}, gain change: ${gainChange}`);
-                        
-                        const current = audioContext.currentTime;
+                    // console.log('Negative Envelope Mode');
+                    // console.log(`A: ${A*1000 | 0} R: ${R*1000 | 0} S: ${S*1000 | 0}`);
+                    // console.log(`amp: ${amp}, envelope: ${envelope}, initial gain: ${initGain}, gain change: ${gainChange}`);
+                    
+                    const current = audioContext.currentTime;
 
-                        // Attack
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A/4);
-                        
-                        // Release
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
-                        
-                        // Sustain
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
+                    // Attack
+                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain + gainChange)), current + Astart, A/4);
+                    
+                    // Release
+                    gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
+                    
+                    // Sustain
+                    // gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
 
-                    } else {
-                        // use direct assignment when ARS Amp Envelope is disabled
-                        gainNode.gain.value = amp;
-                    }
+                } else {
+                    // use target for smooth transition and consistent behavior when ARS Amp Envelope is disabled
+                    gainNode.gain.setTargetAtTime(amp, audioContext.currentTime, timeConstant);
+                }
             }
         }
         
@@ -2842,7 +2882,7 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
             const filter: number | undefined = filtLvls[0];
             if (filter !== undefined) {
                 // console.log(cutoff + filter);
-                filterNode.frequency.value = cutoff + filter;
+                filterNode.frequency.setTargetAtTime(cutoff + filter, audioContext.currentTime, timeConstant);
             }
         }
         
@@ -2856,14 +2896,14 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                     if (Math.abs(root * ratio - root) < minFreqDelta) {
                         if (ratio > 1) {
                             // minimum addition
-                            osc.frequency.value = root + minFreqDelta;
+                            osc.frequency.setTargetAtTime(root + minFreqDelta, audioContext.currentTime, timeConstant);
                         } else {
                             // minimum subtraction
-                            osc.frequency.value = root - minFreqDelta;
+                            osc.frequency.setTargetAtTime(root - minFreqDelta, audioContext.currentTime, timeConstant);
                         }
                     } else {
                         // default behavior
-                        osc.frequency.value = root * ratio;
+                        osc.frequency.setTargetAtTime(root * ratio, audioContext.currentTime, timeConstant);
                     }
                 })
             }
@@ -2900,7 +2940,7 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
                         
                         // Sustain
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
+                        // gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
 
                     } else if (envelopeEnabled && expMac < 0) {
 
@@ -2920,11 +2960,11 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                         gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain - gainChange)), current + Rstart, R/4);
                         
                         // Sustain
-                        gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
+                        // gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, initGain)),              current + Sstart, S/4);
 
                     } else {
-                        // use direct assignment when ARS Amp Envelope is disabled
-                        gainNode.gain.value = amp;
+                        // use target for smooth transition and consistent behavior when ARS Amp Envelope is disabled
+                        gainNode.gain.setTargetAtTime(amp, audioContext.currentTime, timeConstant);
                     }
                 }
             }
@@ -2934,7 +2974,7 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                 const filter: number | undefined = filtLvls[stage];
                 if (filter !== undefined) {
                     // console.log(cutoff + filter);
-                    filterNode.frequency.value = cutoff + filter;
+                    filterNode.frequency.setTargetAtTime(cutoff + filter, audioContext.currentTime, timeConstant);
                 }
             }
             
@@ -2948,14 +2988,14 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
                         if (Math.abs(root * ratio - root) < minFreqDelta) {
                             if (ratio > 1) {
                                 // minimum addition
-                                osc.frequency.value = root + minFreqDelta;
+                                osc.frequency.setTargetAtTime(root + minFreqDelta, audioContext.currentTime, timeConstant);
                             } else {
                                 // minimum subtraction
-                                osc.frequency.value = root - minFreqDelta;
+                                osc.frequency.setTargetAtTime(root - minFreqDelta, audioContext.currentTime, timeConstant);
                             }
                         } else {
                             // default behavior
-                            osc.frequency.value = root * ratio;
+                            osc.frequency.setTargetAtTime(root * ratio, audioContext.currentTime, timeConstant);
                         }
                     })
                 }
@@ -3189,6 +3229,8 @@ function buildup(update = 'all'): void {
     // sets up FX chain
     // sets up Analysis
     // plays all voices
+    // runs modulations
+    // runs sequence
     
     // validate argument
     let gotit: boolean = ['all', 'osc', 'seq', 'FX'].includes(update); // falsification = terminates function
@@ -3892,7 +3934,7 @@ async function setup(): Promise<void> {
     // test GUI integrity and initialize data and setup control listeners
 
     // test UI integrity
-    if (playBtn && stopBtn && breakerBtn && masterGain && masterPan && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
+    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
 
         // load processor modules
         await getProcessorModules();
@@ -4008,7 +4050,7 @@ async function setup(): Promise<void> {
         });
 
         // loose knobs
-        [masterPan, masterGain, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
+        [masterGain, seqDelta, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
             // controls master pan position
             element.addEventListener('input', () => {
                 if (listening && playback) {
