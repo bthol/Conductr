@@ -230,6 +230,18 @@ window.electronAPI.res((cmd) => {
                 'wet': DDLWetControl.value,
                 'feed': DDLFeedControl.value,
                 'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
             }
         };
 
@@ -345,6 +357,8 @@ window.electronAPI.res((cmd) => {
         const json: string = JSON.stringify(data, null, 2);
         // send JSON back to main
         window.electronAPI.msg('save-all', json);
+    } else {
+        console.error('save command not found');
     }
 });
 
@@ -558,7 +572,7 @@ window.electronAPI.open((data, dir) => {
                 // assign data from file
 
                 // FX
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
                     // main controls
                     DryWetFX.value = b['DryWet']; // -50 - 50
                     // EQ
@@ -643,7 +657,7 @@ window.electronAPI.open((data, dir) => {
                 }
 
                 // FX
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
                     // main controls
                     DryWetFX.value = b['DryWet']; // -50 - 50
                     // EQ
@@ -658,9 +672,19 @@ window.electronAPI.open((data, dir) => {
                     DDLWetControl.value = b['DDL']['wet']; // 0 - 100
                     DDLFeedControl.value = b['DDL']['feed']; // 1 - 99 
                     DDLTimeControl.value = b['DDL']['time']; // 0 - 3000 milliseconds
+                    // FM
+                    fmRatioControl.value = b['FM']['ratio']; // 1 - 100
+                    fmDepthControl.value = b['FM']['depth']; // 0 - 100
+                    fmLFOFreqControl.value = b['FM']['LFOFreq']; // 1 - 100
+                    fmLFOAmpControl.value = b['FM']['LFOAmp']; // 0 - 100
+                    // AM
+                    amRatioControl.value = b['AM']['ratio']; // 1 - 100
+                    amDepthControl.value = b['AM']['depth']; // 0 - 100
+                    amLFOFreqControl.value = b['AM']['LFOFreq']; // 1 - 100
+                    amLFOAmpControl.value = b['AM']['LFOAmp']; // 0 - 100
 
                     // dispatch events
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl].forEach((element) => {
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -840,38 +864,6 @@ window.electronAPI.open((data, dir) => {
 // look into tone.js: https://tonejs.github.io/
 // channelCountMode, ConstantSourceNode, AudioBufferSourceNode
 
-// create audio context
-const options: Object = {'sampleRate': 44100.0, 'latencyHint': 'interactive'};
-const audioContext: AudioContext = new AudioContext(options);
-
-// declare contant features
-const meterLevels: Array<number> = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
-const targetPeak = 1.0; // peak normalize to this gain level
-const upperEnergyThreshhold: number = 0.15; // maximum waveform energy, one and a half of a tenth
-const lowerEnergyThreshhold: number = 0.025; // minimum waveform energy, quarter of a tenth
-
-// Preset structures
-let macros: { [key: string]: any} = {}; // stores the parameters for each macro from user parameters
-let FXdata: { [key: string]: any} = {}; // stores the parameters for FX controls
-let oscillators: { [key: string]: any } = {}; // stores parameters for each oscillator from user parameters
-let sequencers: { [key: string]: any } = {}; // stores parameters for each sequencer from user parameters
-
-// Playback structures
-let voices: Array<OscillatorNode> = []; // stores voices generated with oscillator parameters
-let mods: Array<OscillatorNode> = []; // stores modulation sources to stop on breakdown
-let sequences: {[key:string]: ReturnType<typeof setTimeout> } = {}; // stores cache for sequencer schedule caches
-let sequencesGain: Array<GainNode> = []; // stores gain node for sequence for cancelling schdeuled transients
-let analysis: {[key: string]: Array<AnalyserNode>} = {}; // first index = oscillator or sequencer, second index = analyzer node for that oscillator
-let audioWorkletNodes: Array<AudioWorkletNode> = [];
-
-// Status Booleans
-let playback: boolean = false; // stores the program run state (run: true, off: false)
-let macrosInitialized: boolean = false; // boolean for testing initialization status
-let oscillatorsInitialized: boolean = false; // boolean for testing initialization status
-let sequencersInitialized: boolean = false; // boolean for testing initialization status
-let FXInitialized: boolean = false; // boolean for testing initialization status
-let analysisInitialized: boolean = false; // boolean for testing initialization status
-
 // DOM elements
 
 // Meters
@@ -961,6 +953,38 @@ const osc2: HTMLElement | null = document.getElementById('osc2');
 // 3rd Section
 const osc3: HTMLElement | null = document.getElementById('osc3');
 
+
+// create audio context
+const options: Object = {'sampleRate': 44100.0, 'latencyHint': 'interactive'};
+const audioContext: AudioContext = new AudioContext(options);
+
+// declare contant features
+const meterLevels: Array<number> = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
+const targetPeak = 1.0; // peak normalize to this gain level
+const upperEnergyThreshhold: number = 0.15; // maximum waveform energy, one and a half of a tenth
+const lowerEnergyThreshhold: number = 0.025; // minimum waveform energy, quarter of a tenth
+
+// Preset structures
+let macros: { [key: string]: any} = {}; // stores the parameters for each macro from user parameters
+let FXdata: { [key: string]: any} = {}; // stores the parameters for FX controls
+let oscillators: { [key: string]: any } = {}; // stores parameters for each oscillator from user parameters
+let sequencers: { [key: string]: any } = {}; // stores parameters for each sequencer from user parameters
+
+// Playback structures
+let voices: Array<OscillatorNode> = []; // stores voices generated with oscillator parameters
+let mods: Array<OscillatorNode> = []; // stores modulation sources to stop on breakdown
+let sequences: {[key:string]: ReturnType<typeof setTimeout> } = {}; // stores cache for sequencer schedule caches
+let sequencesGain: Array<GainNode> = []; // stores gain node for sequence for cancelling schdeuled transients
+let analysis: {[key: string]: Array<AnalyserNode>} = {}; // first index = oscillator or sequencer, second index = analyzer node for that oscillator
+let audioWorkletNodes: Array<AudioWorkletNode> = [];
+
+// Status Booleans
+let playback: boolean = false; // stores the program run state (run: true, off: false)
+let macrosInitialized: boolean = false; // boolean for testing initialization status
+let oscillatorsInitialized: boolean = false; // boolean for testing initialization status
+let sequencersInitialized: boolean = false; // boolean for testing initialization status
+let FXInitialized: boolean = false; // boolean for testing initialization status
+let analysisInitialized: boolean = false; // boolean for testing initialization status
 
 // GUI functions
 function renderLeveler(stages:number, levels:number, container:Element): void {
@@ -4072,7 +4096,8 @@ async function setup(): Promise<void> {
 };
 setup();
 
-// knob logic
+
+// knob UI logic
 
 // knob element list
 const knobs: NodeListOf<HTMLElement> = document.querySelectorAll('.knob-container');
@@ -4120,19 +4145,16 @@ knobs.forEach((container) => {
     const minVal: number = Number(input.min);
     const unitVal: number = input.hasAttribute('step') ? Number(input.step) : 1; // value unit
     const positions: number = Math.abs(maxVal - minVal); // number of knob positions / unitval
-    const initVal: number = Number(input.value);
     
     // get initial position
-    const percPos: number = percentPosition(initVal, minVal, maxVal, unitVal, positions);
+    const percPos: number = percentPosition(Number(input.value), minVal, maxVal, unitVal, positions);
 
     // render initial degree for knob
-    let initDeg: number;
     if (minVal >= 0) {
-        initDeg = Math.max(minDeg, Math.min(maxDeg, percPos * degRange + minDeg));
+        renderKnob(Math.max(minDeg, Math.min(maxDeg, percPos * degRange + minDeg)), input.id);
     } else {
-        initDeg = Math.max(minDeg, Math.min(maxDeg, percPos * degRange));
+        renderKnob(Math.max(minDeg, Math.min(maxDeg, percPos * degRange)), input.id);
     }
-    renderKnob(initDeg, input.id);
 
     // setup listeners for each knob
     const knob: HTMLElement | null = container.querySelector('.knob-dial');
@@ -4249,10 +4271,9 @@ knobs.forEach((container) => {
             // console.log('input on knob');
             const event: HTMLInputElement = e.target as HTMLInputElement; // typecast EventTarget type into HTMLInputElement
             const numPos = Math.max(minVal, Math.min(maxVal, Number(event.value)));
-            const initVal: number = Number(input.value);
 
             // percentage position
-            const percPos: number = percentPosition(initVal, minVal, maxVal, unitVal, positions);
+            const percPos: number = percentPosition(Number(input.value), minVal, maxVal, unitVal, positions);
 
             // use percentage position to calculate amount of knob position rotation for render
             let Degree: number;

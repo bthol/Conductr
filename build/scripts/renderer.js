@@ -196,6 +196,18 @@ window.electronAPI.res((cmd) => {
                 'wet': DDLWetControl.value,
                 'feed': DDLFeedControl.value,
                 'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
             }
         };
         const oscsNodeList = document.querySelectorAll('.oscs');
@@ -303,6 +315,9 @@ window.electronAPI.res((cmd) => {
         const data = [m, f, o, s];
         const json = JSON.stringify(data, null, 2);
         window.electronAPI.msg('save-all', json);
+    }
+    else {
+        console.error('save command not found');
     }
 });
 window.electronAPI.open((data, dir) => {
@@ -478,7 +493,7 @@ window.electronAPI.open((data, dir) => {
         else if (directory === 'fx') {
             const b = object[0];
             if (b !== undefined) {
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
                     DryWetFX.value = b['DryWet'];
                     EQBandControl1.value = b['EQ']['b1'];
                     EQBandControl2.value = b['EQ']['b2'];
@@ -544,7 +559,7 @@ window.electronAPI.open((data, dir) => {
                 else {
                     console.error('macro display failed during preset load');
                 }
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl) {
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
                     DryWetFX.value = b['DryWet'];
                     EQBandControl1.value = b['EQ']['b1'];
                     EQBandControl2.value = b['EQ']['b2'];
@@ -556,7 +571,15 @@ window.electronAPI.open((data, dir) => {
                     DDLWetControl.value = b['DDL']['wet'];
                     DDLFeedControl.value = b['DDL']['feed'];
                     DDLTimeControl.value = b['DDL']['time'];
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl].forEach((element) => {
+                    fmRatioControl.value = b['FM']['ratio'];
+                    fmDepthControl.value = b['FM']['depth'];
+                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
+                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
+                    amRatioControl.value = b['AM']['ratio'];
+                    amDepthControl.value = b['AM']['depth'];
+                    amLFOFreqControl.value = b['AM']['LFOFreq'];
+                    amLFOAmpControl.value = b['AM']['LFOAmp'];
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
                         const inputEvent = new Event('input', {
                             bubbles: true,
                             cancelable: true
@@ -698,28 +721,6 @@ window.electronAPI.open((data, dir) => {
         console.error(err);
     }
 });
-const options = { 'sampleRate': 44100.0, 'latencyHint': 'interactive' };
-const audioContext = new AudioContext(options);
-const meterLevels = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
-const targetPeak = 1.0;
-const upperEnergyThreshhold = 0.15;
-const lowerEnergyThreshhold = 0.025;
-let macros = {};
-let FXdata = {};
-let oscillators = {};
-let sequencers = {};
-let voices = [];
-let mods = [];
-let sequences = {};
-let sequencesGain = [];
-let analysis = {};
-let audioWorkletNodes = [];
-let playback = false;
-let macrosInitialized = false;
-let oscillatorsInitialized = false;
-let sequencersInitialized = false;
-let FXInitialized = false;
-let analysisInitialized = false;
 const meterMaster = document.getElementById('meter-master');
 const meterFX = document.getElementById('meter-FX');
 const meter1 = document.getElementById('meter-1');
@@ -766,6 +767,28 @@ const seq3 = document.getElementById('seq3');
 const osc1 = document.getElementById('osc1');
 const osc2 = document.getElementById('osc2');
 const osc3 = document.getElementById('osc3');
+const options = { 'sampleRate': 44100.0, 'latencyHint': 'interactive' };
+const audioContext = new AudioContext(options);
+const meterLevels = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
+const targetPeak = 1.0;
+const upperEnergyThreshhold = 0.15;
+const lowerEnergyThreshhold = 0.025;
+let macros = {};
+let FXdata = {};
+let oscillators = {};
+let sequencers = {};
+let voices = [];
+let mods = [];
+let sequences = {};
+let sequencesGain = [];
+let analysis = {};
+let audioWorkletNodes = [];
+let playback = false;
+let macrosInitialized = false;
+let oscillatorsInitialized = false;
+let sequencersInitialized = false;
+let FXInitialized = false;
+let analysisInitialized = false;
 function renderLeveler(stages, levels, container) {
     container.innerHTML = '';
     for (let s = 1; s < stages + 1; s++) {
@@ -2954,16 +2977,13 @@ knobs.forEach((container) => {
     const minVal = Number(input.min);
     const unitVal = input.hasAttribute('step') ? Number(input.step) : 1;
     const positions = Math.abs(maxVal - minVal);
-    const initVal = Number(input.value);
-    const percPos = percentPosition(initVal, minVal, maxVal, unitVal, positions);
-    let initDeg;
+    const percPos = percentPosition(Number(input.value), minVal, maxVal, unitVal, positions);
     if (minVal >= 0) {
-        initDeg = Math.max(minDeg, Math.min(maxDeg, percPos * degRange + minDeg));
+        renderKnob(Math.max(minDeg, Math.min(maxDeg, percPos * degRange + minDeg)), input.id);
     }
     else {
-        initDeg = Math.max(minDeg, Math.min(maxDeg, percPos * degRange));
+        renderKnob(Math.max(minDeg, Math.min(maxDeg, percPos * degRange)), input.id);
     }
-    renderKnob(initDeg, input.id);
     const knob = container.querySelector('.knob-dial');
     if (knob) {
         let isDragging = false;
@@ -3041,8 +3061,7 @@ knobs.forEach((container) => {
         input.addEventListener('input', (e) => {
             const event = e.target;
             const numPos = Math.max(minVal, Math.min(maxVal, Number(event.value)));
-            const initVal = Number(input.value);
-            const percPos = percentPosition(initVal, minVal, maxVal, unitVal, positions);
+            const percPos = percentPosition(Number(input.value), minVal, maxVal, unitVal, positions);
             let Degree;
             if (minVal >= 0) {
                 Degree = Math.max(minDeg, Math.min(maxDeg, percPos * degRange + minDeg));
