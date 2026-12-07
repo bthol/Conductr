@@ -1550,9 +1550,9 @@ function initMacros(): void {
 
         // ARS Envelope macros
         EControl.value = '0'; // -10 - 10
-        SControl.value = '1'; // 1 - 10
-        LControl.value = '5'; // 1 - 10
-        TControl.value = '5'; // 1 - 10
+        SControl.value = '10'; // 10 - 100
+        LControl.value = '50'; // 10 - 100
+        TControl.value = '50'; // 10 - 100
 
     } else {
         console.error('macro display failed during initialization');
@@ -1607,7 +1607,7 @@ function initFX(): void {
         DDLDryControl.value = '100'; // 0 - 100
         DDLWetControl.value = '0'; // 0 - 100
         DDLFeedControl.value = '63'; // 1 - 99 
-        DDLTimeControl.value = '300'; // 0 - 3000 milliseconds
+        DDLTimeControl.value = '300'; // 5 - 3000 milliseconds
 
         // FM
         fmRatioControl.value = '2'; // 1 - 100
@@ -2042,37 +2042,42 @@ function updateMacros(): boolean {
             macros['variance'] = vary/10 * macros['creciendo'];
         }
 
+
+        
         // ARS Envelope Transient Section Ratio Controls
 
         // Staccato
         let staccato: number = Number(SControl.value);
-        if (staccato > 10) { // above max
+        if (staccato > 100) { // above max
+            staccato = 100;
+        } else if (staccato < 10) { // below min
             staccato = 10;
-        } else if (staccato < 1) { // below min
-            staccato = 1;
         } else if (staccato % 1 !== 0) { // round fractions up
             staccato = Math.ceil(staccato);
         }
+        staccato = staccato/10; // step = 0.1, 1.0 - 10.0
 
         // Legato
         let legato: number = Number(LControl.value);
-        if (legato > 10) { // above max
+        if (legato > 100) { // above max
+            legato = 100;
+        } else if (legato < 10) { // below min
             legato = 10;
-        } else if (legato < 1) { // below min
-            legato = 1;
         } else if (legato % 1 !== 0) { // round fractions up
             legato = Math.ceil(legato);
         }
+        legato = legato/10; // step = 0.1, 1.0 - 10.0
 
         // Tenuto
         let tenuto: number = Number(TControl.value);
-        if (tenuto > 10) { // above max
+        if (tenuto > 100) { // above max
+            tenuto = 100;
+        } else if (tenuto < 10) { // below min
             tenuto = 10;
-        } else if (tenuto < 1) { // below min
-            tenuto = 1;
         } else if (tenuto % 1 !== 0) { // round fractions up
             tenuto = Math.ceil(tenuto);
         }
+        tenuto = tenuto/10; // step = 0.1, 1.0 - 10.0
 
         // convert articulation control ranges into transient section ratio values
 
@@ -2080,13 +2085,15 @@ function updateMacros(): boolean {
         // + legato   => + A, - R,   S
         // + tenuto   => + A,   R, - S
 
-        let A: number, R: number, S: number; // 1 - 10
+        // calculate transient section values from control values
+        let A: number, R: number, S: number;
         A = (tenuto + legato)/2;
-        R = 11 - legato;
-        S = 5.5 + (staccato - tenuto)/2;
-        macros['Attack'] = A;
-        macros['Release'] = R;
-        macros['Sustain'] = S;
+        R = 11 - legato; // max minus legato
+        S = 5.5 + (staccato - tenuto)/2; // median plus the scaled difference
+        // update transient sections
+        macros['Attack'] = A; // 2 - 10
+        macros['Release'] = R; // 1 - 10
+        macros['Sustain'] = S; // 1 - 10
 
         // console.log(`A: ${A}, R: ${R}, S: ${S}`);
         // console.log(`MACRO | A: ${macros['Attack']}, R: ${macros['Release']}, S: ${macros['Sustain']}`);
@@ -2569,8 +2576,8 @@ function updateFX(): boolean {
         // enfore range
         if (DDLTimeVal > 3000) { // above maximum
             DDLTimeVal = 3000;
-        } else if (DDLTimeVal < 1) { // below minimum
-            DDLTimeVal = 1;
+        } else if (DDLTimeVal < 5) { // below minimum
+            DDLTimeVal = 5;
         } else if (DDLTimeVal % 1 !== 0) { // round up fractions
             DDLTimeVal = Math.ceil(DDLTimeVal);
         }
@@ -4171,11 +4178,13 @@ knobs.forEach((container) => {
         knob.addEventListener('dblclick', (event: Event) => {
             const target = event.target as HTMLElement;
             let numPos: number;
-            if (target.classList.contains('on-dbl')) { // set to 1
-                numPos = 1;
-            } else if (target.classList.contains('on-dbl-100')) { // set to 100
-                numPos = 100;
-            } else if (target.classList.contains('on-dbl-220')) { // set to 220
+            if (target.classList.contains('on-dbl-mid')) {
+                numPos = Math.ceil(Math.abs(maxVal - minVal)/2); // ceiling of half of the range
+            } else if (target.classList.contains('on-dbl-min')) { // set to minimum
+                numPos = minVal;
+            } else if (target.classList.contains('on-dbl-max')) { // set to maximum
+                numPos = maxVal;
+            } else if (target.classList.contains('on-dbl-220')) { // root frequency special value
                 numPos = 220;
             } else { // default to 0
                 numPos = 0;

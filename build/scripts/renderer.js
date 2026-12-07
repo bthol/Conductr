@@ -1069,9 +1069,9 @@ function initMacros() {
         CControl.value = '0';
         VControl.value = '2';
         EControl.value = '0';
-        SControl.value = '1';
-        LControl.value = '5';
-        TControl.value = '5';
+        SControl.value = '10';
+        LControl.value = '50';
+        TControl.value = '50';
     }
     else {
         console.error('macro display failed during initialization');
@@ -1482,35 +1482,38 @@ function updateMacros() {
             macros['variance'] = vary / 10 * macros['creciendo'];
         }
         let staccato = Number(SControl.value);
-        if (staccato > 10) {
-            staccato = 10;
+        if (staccato > 100) {
+            staccato = 100;
         }
-        else if (staccato < 1) {
-            staccato = 1;
+        else if (staccato < 10) {
+            staccato = 10;
         }
         else if (staccato % 1 !== 0) {
             staccato = Math.ceil(staccato);
         }
+        staccato = staccato / 10;
         let legato = Number(LControl.value);
-        if (legato > 10) {
-            legato = 10;
+        if (legato > 100) {
+            legato = 100;
         }
-        else if (legato < 1) {
-            legato = 1;
+        else if (legato < 10) {
+            legato = 10;
         }
         else if (legato % 1 !== 0) {
             legato = Math.ceil(legato);
         }
+        legato = legato / 10;
         let tenuto = Number(TControl.value);
-        if (tenuto > 10) {
-            tenuto = 10;
+        if (tenuto > 100) {
+            tenuto = 100;
         }
-        else if (tenuto < 1) {
-            tenuto = 1;
+        else if (tenuto < 10) {
+            tenuto = 10;
         }
         else if (tenuto % 1 !== 0) {
             tenuto = Math.ceil(tenuto);
         }
+        tenuto = tenuto / 10;
         let A, R, S;
         A = (tenuto + legato) / 2;
         R = 11 - legato;
@@ -1934,8 +1937,8 @@ function updateFX() {
         if (DDLTimeVal > 3000) {
             DDLTimeVal = 3000;
         }
-        else if (DDLTimeVal < 1) {
-            DDLTimeVal = 1;
+        else if (DDLTimeVal < 5) {
+            DDLTimeVal = 5;
         }
         else if (DDLTimeVal % 1 !== 0) {
             DDLTimeVal = Math.ceil(DDLTimeVal);
@@ -2994,11 +2997,14 @@ knobs.forEach((container) => {
         knob.addEventListener('dblclick', (event) => {
             const target = event.target;
             let numPos;
-            if (target.classList.contains('on-dbl')) {
-                numPos = 1;
+            if (target.classList.contains('on-dbl-mid')) {
+                numPos = Math.ceil(Math.abs(maxVal - minVal) / 2);
             }
-            else if (target.classList.contains('on-dbl-100')) {
-                numPos = 100;
+            else if (target.classList.contains('on-dbl-min')) {
+                numPos = minVal;
+            }
+            else if (target.classList.contains('on-dbl-max')) {
+                numPos = maxVal;
             }
             else if (target.classList.contains('on-dbl-220')) {
                 numPos = 220;
