@@ -955,7 +955,7 @@ const osc3: HTMLElement | null = document.getElementById('osc3');
 
 
 // create audio context
-const options: Object = {'sampleRate': 44100.0, 'latencyHint': 'interactive'};
+const options: Object = {'sampleRate': 44100.0, 'latencyHint': 'playback'}; // interactive, playback, balanced, buffer size floats
 const audioContext: AudioContext = new AudioContext(options);
 
 // declare contant features
@@ -2055,7 +2055,7 @@ function updateMacros(): boolean {
         } else if (staccato % 1 !== 0) { // round fractions up
             staccato = Math.ceil(staccato);
         }
-        staccato = staccato/10; // step = 0.1, 1.0 - 10.0
+        staccato = (staccato/10 - 1) * 3/9 + 1; // step = 3/9 = 1/3, 1.0 - 4.0
 
         // Legato
         let legato: number = Number(LControl.value);
@@ -2066,8 +2066,8 @@ function updateMacros(): boolean {
         } else if (legato % 1 !== 0) { // round fractions up
             legato = Math.ceil(legato);
         }
-        legato = legato/10; // step = 0.1, 1.0 - 10.0
-
+        legato = (legato/10 - 1) * 3/9 + 1; // step = 3/9 = 1/3, 1.0 - 4.0
+        
         // Tenuto
         let tenuto: number = Number(TControl.value);
         if (tenuto > 100) { // above max
@@ -2077,22 +2077,27 @@ function updateMacros(): boolean {
         } else if (tenuto % 1 !== 0) { // round fractions up
             tenuto = Math.ceil(tenuto);
         }
-        tenuto = tenuto/10; // step = 0.1, 1.0 - 10.0
+        tenuto = (tenuto/10 - 1) * 3/9 + 1; // step = 3/9 = 1/3, 1.0 - 4.0
+        
+        // a range of 1 to 4 creates a maximum difference in ratios of exactly 1/2
+        // 4 / (4+1+1) = 4/6, 1 / (4+1+1) = 1/6, 4/6 - 1/6 = 3/6 = 1/2
 
         // convert articulation control ranges into transient section ratio values
 
         // + staccato =>   A,   R, + S
-        // + legato   => + A, - R,   S
+        // + legato   => - A, + R,   S
         // + tenuto   => + A,   R, - S
 
         // calculate transient section values from control values
+        console.log(`legato: ${legato}, tenuto: ${tenuto}, staccato: ${staccato}`);
         let A: number, R: number, S: number;
-        A = (tenuto + legato)/2;
-        R = 11 - legato; // max minus legato
-        S = 5.5 + (staccato - tenuto)/2; // median plus the scaled difference
+        A = 2.5 + (tenuto - legato)/2;      // 1 - 4
+        R = 1 + .75*legato;                 // 2 - 4
+        S = 2.5 + (staccato - tenuto)/2;    // 1 - 4
+        
         // update transient sections
-        macros['Attack'] = A; // 2 - 10
-        macros['Release'] = R; // 1 - 10
+        macros['Attack'] = A; // 1 - 10
+        macros['Release'] = R; // 3 - 10
         macros['Sustain'] = S; // 1 - 10
 
         // console.log(`A: ${A}, R: ${R}, S: ${S}`);

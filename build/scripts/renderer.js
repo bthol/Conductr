@@ -767,7 +767,7 @@ const seq3 = document.getElementById('seq3');
 const osc1 = document.getElementById('osc1');
 const osc2 = document.getElementById('osc2');
 const osc3 = document.getElementById('osc3');
-const options = { 'sampleRate': 44100.0, 'latencyHint': 'interactive' };
+const options = { 'sampleRate': 44100.0, 'latencyHint': 'playback' };
 const audioContext = new AudioContext(options);
 const meterLevels = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
 const targetPeak = 1.0;
@@ -1491,7 +1491,7 @@ function updateMacros() {
         else if (staccato % 1 !== 0) {
             staccato = Math.ceil(staccato);
         }
-        staccato = staccato / 10;
+        staccato = (staccato / 10 - 1) * 3 / 9 + 1;
         let legato = Number(LControl.value);
         if (legato > 100) {
             legato = 100;
@@ -1502,7 +1502,7 @@ function updateMacros() {
         else if (legato % 1 !== 0) {
             legato = Math.ceil(legato);
         }
-        legato = legato / 10;
+        legato = (legato / 10 - 1) * 3 / 9 + 1;
         let tenuto = Number(TControl.value);
         if (tenuto > 100) {
             tenuto = 100;
@@ -1513,11 +1513,12 @@ function updateMacros() {
         else if (tenuto % 1 !== 0) {
             tenuto = Math.ceil(tenuto);
         }
-        tenuto = tenuto / 10;
+        tenuto = (tenuto / 10 - 1) * 3 / 9 + 1;
+        console.log(`legato: ${legato}, tenuto: ${tenuto}, staccato: ${staccato}`);
         let A, R, S;
-        A = (tenuto + legato) / 2;
-        R = 11 - legato;
-        S = 5.5 + (staccato - tenuto) / 2;
+        A = 2.5 + (tenuto - legato) / 2;
+        R = 1 + .75 * legato;
+        S = 2.5 + (staccato - tenuto) / 2;
         macros['Attack'] = A;
         macros['Release'] = R;
         macros['Sustain'] = S;

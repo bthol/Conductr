@@ -130,7 +130,7 @@ app.whenReady().then(() => {
   win.webContents.on('did-finish-load', () => {
     console.log('did finish load');
     // win.webContents.openDevTools({ mode: 'detach' });
-    win.webContents.openDevTools();
+    // win.webContents.openDevTools();
   })
 
   // menu config
