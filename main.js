@@ -170,7 +170,7 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save Preset',
+          label: 'Save All Preset',
           accelerator: 'CmdOrCtrl+S',
           click: () => {
             // send request to renderer for save data, and file name
@@ -178,7 +178,7 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save Macro',
+          label: 'Save Macro Preset',
           // accelerator: 'CmdOrCtrl+Shift+M',
           click: () => {
             // send request to renderer for save data, and file name
@@ -186,7 +186,7 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save Orchestra',
+          label: 'Save Orchestra Preset',
           // accelerator: 'CmdOrCtrl+Shift+O',
           click: () => {
             // send request to renderer for save data, and file name
@@ -194,7 +194,7 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save Circuit',
+          label: 'Save Circuit Preset',
           // accelerator: 'CmdOrCtrl+Shift+C',
           click: () => {
             // send request to renderer for save data, and file name
@@ -202,7 +202,7 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save FX',
+          label: 'Save FX Preset',
           // accelerator: 'CmdOrCtrl+Shift+F',
           click: () => {
             // send request to renderer for save data, and file name

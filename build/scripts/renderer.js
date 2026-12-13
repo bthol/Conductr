@@ -80,7 +80,7 @@ window.electronAPI.res((cmd) => {
                     const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
                     if (ampStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (ampStageLevelList[level]?.classList.contains('level-style')) {
+                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
                                 ampLvls.push(level);
                                 break;
                             }
@@ -91,7 +91,7 @@ window.electronAPI.res((cmd) => {
                     }
                     if (filtStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (filtStageLevelList[level]?.classList.contains('level-style')) {
+                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
                                 filtLvls.push(level);
                                 break;
                             }
@@ -102,7 +102,7 @@ window.electronAPI.res((cmd) => {
                     }
                     if (freqStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (freqStageLevelList[level]?.classList.contains('level-style')) {
+                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
                                 freqLvls.push(level);
                                 break;
                             }
@@ -264,7 +264,7 @@ window.electronAPI.res((cmd) => {
                     const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
                     if (ampStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (ampStageLevelList[level]?.classList.contains('level-style')) {
+                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
                                 ampLvls.push(level);
                                 break;
                             }
@@ -275,7 +275,7 @@ window.electronAPI.res((cmd) => {
                     }
                     if (filtStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (filtStageLevelList[level]?.classList.contains('level-style')) {
+                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
                                 filtLvls.push(level);
                                 break;
                             }
@@ -286,7 +286,7 @@ window.electronAPI.res((cmd) => {
                     }
                     if (freqStageLevelList) {
                         for (let level = 0; level < levels; level++) {
-                            if (freqStageLevelList[level]?.classList.contains('level-style')) {
+                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
                                 freqLvls.push(level);
                                 break;
                             }
@@ -465,7 +465,7 @@ window.electronAPI.open((data, dir) => {
                             freqList.forEach((stage) => {
                                 stage.querySelector('.level-style')?.classList.remove('level-style');
                                 const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
+                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
                                 i += 1;
                             });
                             [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
@@ -688,7 +688,7 @@ window.electronAPI.open((data, dir) => {
                             freqList.forEach((stage) => {
                                 stage.querySelector('.level-style')?.classList.remove('level-style');
                                 const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
+                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
                                 i += 1;
                             });
                             [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
@@ -1092,7 +1092,7 @@ function initFX() {
     FXdata['DDL'] = {
         'dry': 1,
         'wet': 0,
-        'feed': .63,
+        'feed': .5,
         'time': .3,
     };
     FXdata['FM'] = {
@@ -1117,7 +1117,7 @@ function initFX() {
         EQQControl.value = '1';
         DDLDryControl.value = '100';
         DDLWetControl.value = '0';
-        DDLFeedControl.value = '63';
+        DDLFeedControl.value = '50';
         DDLTimeControl.value = '300';
         fmRatioControl.value = '2';
         fmDepthControl.value = '0';
@@ -1514,7 +1514,6 @@ function updateMacros() {
             tenuto = Math.ceil(tenuto);
         }
         tenuto = (tenuto / 10 - 1) * 3 / 9 + 1;
-        console.log(`legato: ${legato}, tenuto: ${tenuto}, staccato: ${staccato}`);
         let A, R, S;
         A = 2.5 + (tenuto - legato) / 2;
         R = 1 + .75 * legato;
@@ -1924,8 +1923,8 @@ function updateFX() {
         }
         FXdata['DDL']['wet'] = DDLWetVal / 100;
         let DDLFeedVal = Number(DDLFeedControl.value);
-        if (DDLFeedVal > 99) {
-            DDLFeedVal = 99;
+        if (DDLFeedVal > 80) {
+            DDLFeedVal = 90;
         }
         else if (DDLFeedVal < 1) {
             DDLFeedVal = 1;
