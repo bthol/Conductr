@@ -19,7 +19,7 @@
     <div class="panel">
         <img id="conductr-image" src="./assets/icons/android-chrome-512x512.png" alt="Logo"/>
         <div>
-            <h1 class="supertitle">ConductR &trade;</h1>
+            <h1 class="supertitle">ConductR</h1>
             <p class="subtitle">Ride the coattails of engineers with wires orchestrated by conductors</p>
         </div>
     </div>
@@ -1251,11 +1251,11 @@
                                 </div>
                             </div>
                             <div>
-                                <!-- Pan position modifier -->
+                                <!-- control for high cut for output signal from dry/wet mix -->
                                 <div class="knob-container">
-                                    <div>Delta</div>
-                                    <div><div class="knob-dial"></div></div>
-                                    <input id="circuit-delta" class="knob-input second-border" type="number" placeholder="rate of change" min="-50" max="50" value="0">
+                                    <div>Root Freq</div>
+                                    <div><div class="knob-dial on-dbl-220"></div></div>
+                                    <input id="root-frequency" class="knob-input second-border" type="number" placeholder="master pitch" min="80" max="2500" value="220">
                                 </div>
                             </div>
                         </div>
@@ -1303,11 +1303,11 @@
                                             <input id="dry-wet-fx" class="knob-input second-border" type="number" placeholder="dry/wet" min="-50" max="50" value="0">
                                         </div>
 
-                                        <!-- control for high cut for output signal from dry/wet mix -->
+                                        <!-- Delta controls rate of change -->
                                         <div class="knob-container">
-                                            <div>Root Freq</div>
-                                            <div><div class="knob-dial on-dbl-220"></div></div>
-                                            <input id="root-frequency" class="knob-input second-border" type="number" placeholder="master pitch" min="80" max="2500" value="220">
+                                            <div>Delta</div>
+                                            <div><div class="knob-dial"></div></div>
+                                            <input id="circuit-delta" class="knob-input second-border" type="number" placeholder="rate of change" min="-50" max="50" value="0">
                                         </div>
                                     </div>
                                 </div>
@@ -1452,370 +1452,375 @@
             </div>
         </div>
 
-        <!-- Conductor Module (macros) -->
-        <div id="conductor" class="module second-border">
-    
-            <div class="title">Conductor</div>
-            
-            <div class="section-layout">
-    
-                <!-- Vertical Plane -->
-                <div class="bordering">
-                    <div>
-                        <div class="subtitle">Vertical Plane</div>
+        <div class="module second-border">
+
+            <!-- Conductor Module (macros) -->
+            <div id="conductor">
         
-                        <div>
-                            <div class="knob-container">
-                                <div>Major Forte-Piano</div>
-                                <div><div class="knob-dial"></div></div>
-                                <!-- bipolar multiplier for oscs gain -->
-                                <input id="forte-piano" class="knob-input second-border" type="number" placeholder="input gain multiplier" min="-10" max="30" value="30">
-                            </div>
-                        </div>
-        
-                        <div>
-                            <div class="knob-container">
-                                <div>Major Gusto</div>
-                                <div><div class="knob-dial"></div></div>
-                                <input id="drive-multiplier" class="knob-input second-border" type="number" placeholder="drive multiplier" min="-10" max="30" value="0">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-    
-                <!-- Horizontal Plane -->
-                <div class="bordering">
-                    <div>
-                        <div class="subtitle">Horizontal Plane</div>
-        
-                        <!-- articulations translate to ASR envelope -->
-                        <!-- (staccato, legato, tenuto) : (attack, release, sustain) -->
-                        <div class="panel">
-                            <div>
-                                <div class="knob-container">
-                                    <div>Staccato</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <!-- argument scalar -->
-                                    <input id="staccato" class="knob-input second-border" type="number" placeholder="staccato" min="10" max="100" value="10">
-                                </div>
-                            </div>
-            
-                            <div>
-                                <div class="knob-container">
-                                    <div>Tenuto</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <!-- argument scalar -->
-                                    <input id="tenuto" class="knob-input second-border" type="number" placeholder="tenuto" min="10" max="100" value="50">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="panel">
-                            <div>
-                                <div class="knob-container">
-                                    <div>Legato</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <!-- argument scalar -->
-                                    <input id="legato" class="knob-input second-border" type="number" placeholder="legato" min="10" max="100" value="50">
-                                </div>
-                            </div>
-    
-                            <div class="knob-container">
-                                <div>Expressivity</div>
-                                <div><div class="knob-dial"></div></div>
-                                <!-- bipolar knob for ammount of enveloping -->
-                                <input id="expressivity" class="knob-input second-border" type="number" placeholder="envelope amplifier" min="-10" max="10" value="0">
-                            </div>
-                        </div>
-        
-                    </div>
-                </div>
-    
-                <!-- saggital plane -->
-                <div class="bordering">
-                    <div>
-                        <div class="subtitle">Saggital Plane</div>
-        
-                        <div>
-                            <div class="knob-container">
-                                <div>Diminuendo/Creciendo</div>
-                                <div><div class="knob-dial"></div></div>
-                                <!-- bipolar multiplier for intensity -->
-                                <input id="creciendo" class="knob-input second-border" type="number" placeholder="Intensity" min="-10" max="10" value="0">
-                            </div>
-                        </div>
-    
-                        <div>
-                            <div class="knob-container">
-                                <div>Variability</div>
-                                <div><div class="knob-dial on-dbl-min"></div></div>
-                                <!-- argument scalar for the variability engine -->
-                                <input id="variability" class="knob-input second-border" type="number" placeholder="variability" min="1" max="100" value="2">
-                            </div>
-                        </div>
-        
-                    </div>
-                </div>
-    
-            </div>
-    
-        </div>
-    
-        <!-- Orchestra Module (oscilators) -->
-        <div id="orchestra" class="module second-border">
-            
-            <div class="title">Orchestra</div>
-    
-            <div class="section-layout">
-    
-                <!-- OSC1 -->
-                <div id="osc1" class="oscs bordering">
-                    <div>
-                        <div class="subtitle">1<sup>st</sup> Section</div>
-                        <div class="panel">
-                            <div>
-                                <div class="knob-container">
-                                    <div>Forte-Piano</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <input id="osc-forte-piano-1" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
-                                </div>
-                            </div>
-                            <div>
-                                <div class="knob-container">
-                                    <div>Gusto</div>
-                                    <div><div class="knob-dial"></div></div>
-                                    <input id="osc-gusto-1" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <div>Character</div>
-                            <select name="type" class="type select-input second-border">
-                                <option value="sine">sine</option>
-                                <option value="triangle" selected>triangle</option>
-                                <option value="saw">sawtooth</option>
-                                <option value="square">square</option>
-                                <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Gusto Flavor</div>
-                            <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine" selected>Serpentine</option>
-                                <option value="Logistic">Logistic</option>
-                                <option value="Gompertz">Gompertz</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Harmonic Ratios</div>
-                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
-                                <option value="tonic-root" selected>tonic root</option>
-                                <option value="dim-2nd">dim 2nd</option>
-                                <option value="nat-2nd">nat 2nd</option>
-                                <option value="min-3rd">min 3nd</option>
-                                <option value="maj-3rd">maj 3nd</option>
-                                <option value="nat-4th">nat 4th</option>
-                                <option value="dim-5th">dim 5th</option>
-                                <option value="nat-5th">nat 5th</option>
-                                <option value="aug-5th">aug 5th</option>
-                                <option value="nat-6th">nat 6th</option>
-                                <option value="min-7th">min 7th</option>
-                                <option value="maj-7th">maj 7th</option>
-                                <option value="tonic-octave">tonic octave</option>
-                            </select>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Ratio to Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
-                            </div>
-                            <div>
-                                <div>Register</div>
-                                <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
-                            </div>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Plurals</div>
-                                <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
-                            </div>
-                            <div>
-                                <div>Unison</div>
-                                <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
-                            </div>
-                        </div>
-    
-                    </div>
-                </div>
+                <div class="title">Conductor</div>
                 
-                <!-- OSC2 -->
-                <div id="osc2" class="oscs bordering">
-                    <div>
-                        <div class="subtitle">2<sup>nd</sup> Section</div>
-                        <div class="panel">
-                            <div>
-                                <div class="knob-container">
-                                    <div>Forte-Piano</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <input id="osc-forte-piano-2" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
-                                </div>
-                            </div>
-                            <div>
-                                <div class="knob-container">
-                                    <div>Gusto</div>
-                                    <div><div class="knob-dial"></div></div>
-                                    <input id="osc-gusto-2" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
-                                </div>
-                            </div>
-                        </div>
-    
+                <div class="section-layout">
+        
+                    <!-- Vertical Plane -->
+                    <div class="bordering">
                         <div>
-                            <div>Character</div>
-                            <select name="type" class="type select-input second-border">
-                                <option value="sine">sine</option>
-                                <option value="triangle" selected>triangle</option>
-                                <option value="saw">sawtooth</option>
-                                <option value="square">square</option>
-                                <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Gusto Flavor</div>
-                            <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine" selected>Serpentine</option>
-                                <option value="Logistic">Logistic</option>
-                                <option value="Gompertz">Gompertz</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Harmonic Ratios</div>
-                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
-                                <option value="tonic-root" selected>tonic root</option>
-                                <option value="dim-2nd">dim 2nd</option>
-                                <option value="nat-2nd">nat 2nd</option>
-                                <option value="min-3rd">min 3nd</option>
-                                <option value="maj-3rd">maj 3nd</option>
-                                <option value="nat-4th">nat 4th</option>
-                                <option value="dim-5th">dim 5th</option>
-                                <option value="nat-5th">nat 5th</option>
-                                <option value="aug-5th">aug 5th</option>
-                                <option value="nat-6th">nat 6th</option>
-                                <option value="min-7th">min 7th</option>
-                                <option value="maj-7th">maj 7th</option>
-                                <option value="tonic-octave">tonic octave</option>
-                            </select>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Ratio to Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
-                            </div>
-                            <div>
-                                <div>Register</div>
-                                <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
-                            </div>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Plurals</div>
-                                <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
-                            </div>
-                            <div>
-                                <div>Unison</div>
-                                <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- OSC3 -->
-                <div id="osc3" class="oscs bordering">
-                    <div>
-                        <div class="subtitle">3<sup>rd</sup> Section</div>
-                        <div class="panel">
-                            <div>
-                                <div class="knob-container">
-                                    <div>Forte-Piano</div>
-                                    <div><div class="knob-dial on-dbl-mid"></div></div>
-                                    <input id="osc-forte-piano-3" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
-                                </div>
-                            </div>
-                            <div>
-                                <div class="knob-container">
-                                    <div>Gusto</div>
-                                    <div><div class="knob-dial"></div></div>
-                                    <input id="osc-gusto-3" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
-                                </div>
-                            </div>
-                        </div>
-    
-                        <div>
-                            <div>Character</div>
-                            <select name="type" class="type select-input second-border">
-                                <option value="sine">sine</option>
-                                <option value="triangle" selected>triangle</option>
-                                <option value="saw">sawtooth</option>
-                                <option value="square">square</option>
-                                <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Gusto Flavor</div>
-                            <select name="flavor" class="drive-character select-input second-border">
-                                <option value="Serpentine" selected>Serpentine</option>
-                                <option value="Logistic">Logistic</option>
-                                <option value="Gompertz">Gompertz</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div>Harmonic Ratios</div>
-                            <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
-                                <option value="tonic-root" selected>tonic root</option>
-                                <option value="dim-2nd">dim 2nd</option>
-                                <option value="nat-2nd">nat 2nd</option>
-                                <option value="min-3rd">min 3nd</option>
-                                <option value="maj-3rd">maj 3nd</option>
-                                <option value="nat-4th">nat 4th</option>
-                                <option value="dim-5th">dim 5th</option>
-                                <option value="nat-5th">nat 5th</option>
-                                <option value="aug-5th">aug 5th</option>
-                                <option value="nat-6th">nat 6th</option>
-                                <option value="min-7th">min 7th</option>
-                                <option value="maj-7th">maj 7th</option>
-                                <option value="tonic-octave">tonic octave</option>
-                            </select>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Ratio to Root</div>
-                                <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
-                            </div>
-                            <div>
-                                <div>Register</div>
-                                <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
-                            </div>
-                        </div>
-    
-                        <div class="oscillator-layout">
-                            <div>
-                                <div>Plurals</div>
-                                <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
-                            </div>
-                            <div>
-                                <div>Unison</div>
-                                <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                            <div class="subtitle">Vertical Plane</div>
             
+                            <div>
+                                <div class="knob-container">
+                                    <div>Major Forte-Piano</div>
+                                    <div><div class="knob-dial"></div></div>
+                                    <!-- bipolar multiplier for oscs gain -->
+                                    <input id="forte-piano" class="knob-input second-border" type="number" placeholder="input gain multiplier" min="-10" max="30" value="30">
+                                </div>
+                            </div>
+            
+                            <div>
+                                <div class="knob-container">
+                                    <div>Major Gusto</div>
+                                    <div><div class="knob-dial"></div></div>
+                                    <input id="drive-multiplier" class="knob-input second-border" type="number" placeholder="drive multiplier" min="-10" max="30" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <!-- Horizontal Plane -->
+                    <div class="bordering">
+                        <div>
+                            <div class="subtitle">Horizontal Plane</div>
+            
+                            <!-- articulations translate to ASR envelope -->
+                            <!-- (staccato, legato, tenuto) : (attack, release, sustain) -->
+                            <div class="panel">
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Staccato</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <!-- argument scalar -->
+                                        <input id="staccato" class="knob-input second-border" type="number" placeholder="staccato" min="10" max="100" value="10">
+                                    </div>
+                                </div>
+                
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Tenuto</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <!-- argument scalar -->
+                                        <input id="tenuto" class="knob-input second-border" type="number" placeholder="tenuto" min="10" max="100" value="50">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="panel">
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Legato</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <!-- argument scalar -->
+                                        <input id="legato" class="knob-input second-border" type="number" placeholder="legato" min="10" max="100" value="50">
+                                    </div>
+                                </div>
+        
+                                <div class="knob-container">
+                                    <div>Expressivity</div>
+                                    <div><div class="knob-dial"></div></div>
+                                    <!-- bipolar knob for ammount of enveloping -->
+                                    <input id="expressivity" class="knob-input second-border" type="number" placeholder="envelope amplifier" min="-10" max="10" value="0">
+                                </div>
+                            </div>
+            
+                        </div>
+                    </div>
+        
+                    <!-- saggital plane -->
+                    <div class="bordering">
+                        <div>
+                            <div class="subtitle">Saggital Plane</div>
+            
+                            <div>
+                                <div class="knob-container">
+                                    <div>Diminuendo/Creciendo</div>
+                                    <div><div class="knob-dial"></div></div>
+                                    <!-- bipolar multiplier for intensity -->
+                                    <input id="creciendo" class="knob-input second-border" type="number" placeholder="Intensity" min="-10" max="10" value="0">
+                                </div>
+                            </div>
+        
+                            <div>
+                                <div class="knob-container">
+                                    <div>Variability</div>
+                                    <div><div class="knob-dial on-dbl-min"></div></div>
+                                    <!-- argument scalar for the variability engine -->
+                                    <input id="variability" class="knob-input second-border" type="number" placeholder="variability" min="1" max="100" value="2">
+                                </div>
+                            </div>
+            
+                        </div>
+                    </div>
+        
+                </div>
+        
             </div>
+
+            <!-- Orchestra Module (oscilators) -->
+            <div id="orchestra">
+                
+                <div class="title">Orchestra</div>
+        
+                <div class="section-layout">
+        
+                    <!-- OSC1 -->
+                    <div id="osc1" class="oscs bordering">
+                        <div>
+                            <div class="subtitle">1<sup>st</sup> Section</div>
+                            <div class="panel">
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Forte-Piano</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <input id="osc-forte-piano-1" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Gusto</div>
+                                        <div><div class="knob-dial"></div></div>
+                                        <input id="osc-gusto-1" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div>Character</div>
+                                <select name="type" class="type select-input second-border">
+                                    <option value="sine">sine</option>
+                                    <option value="triangle" selected>triangle</option>
+                                    <option value="saw">sawtooth</option>
+                                    <option value="square">square</option>
+                                    <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <div>Gusto Flavor</div>
+                                <select name="flavor" class="drive-character select-input second-border">
+                                    <option value="Serpentine" selected>Serpentine</option>
+                                    <option value="Logistic">Logistic</option>
+                                    <option value="Gompertz">Gompertz</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <div>Harmonic Ratios</div>
+                                <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                    <option value="tonic-root" selected>tonic root</option>
+                                    <option value="dim-2nd">dim 2nd</option>
+                                    <option value="nat-2nd">nat 2nd</option>
+                                    <option value="min-3rd">min 3nd</option>
+                                    <option value="maj-3rd">maj 3nd</option>
+                                    <option value="nat-4th">nat 4th</option>
+                                    <option value="dim-5th">dim 5th</option>
+                                    <option value="nat-5th">nat 5th</option>
+                                    <option value="aug-5th">aug 5th</option>
+                                    <option value="nat-6th">nat 6th</option>
+                                    <option value="min-7th">min 7th</option>
+                                    <option value="maj-7th">maj 7th</option>
+                                    <option value="tonic-octave">tonic octave</option>
+                                </select>
+                            </div>
+                            
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Ratio to Root</div>
+                                    <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
+                                </div>
+                                <div>
+                                    <div>Register</div>
+                                    <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
+                                </div>
+                            </div>
+        
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Plurals</div>
+                                    <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
+                                </div>
+                                <div>
+                                    <div>Unison</div>
+                                    <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- OSC2 -->
+                    <div id="osc2" class="oscs bordering">
+                        <div>
+                            <div class="subtitle">2<sup>nd</sup> Section</div>
+                            <div class="panel">
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Forte-Piano</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <input id="osc-forte-piano-2" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Gusto</div>
+                                        <div><div class="knob-dial"></div></div>
+                                        <input id="osc-gusto-2" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
+                                    </div>
+                                </div>
+                            </div>
+        
+                            <div>
+                                <div>Character</div>
+                                <select name="type" class="type select-input second-border">
+                                    <option value="sine">sine</option>
+                                    <option value="triangle" selected>triangle</option>
+                                    <option value="saw">sawtooth</option>
+                                    <option value="square">square</option>
+                                    <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div>Gusto Flavor</div>
+                                <select name="flavor" class="drive-character select-input second-border">
+                                    <option value="Serpentine" selected>Serpentine</option>
+                                    <option value="Logistic">Logistic</option>
+                                    <option value="Gompertz">Gompertz</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div>Harmonic Ratios</div>
+                                <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                    <option value="tonic-root" selected>tonic root</option>
+                                    <option value="dim-2nd">dim 2nd</option>
+                                    <option value="nat-2nd">nat 2nd</option>
+                                    <option value="min-3rd">min 3nd</option>
+                                    <option value="maj-3rd">maj 3nd</option>
+                                    <option value="nat-4th">nat 4th</option>
+                                    <option value="dim-5th">dim 5th</option>
+                                    <option value="nat-5th">nat 5th</option>
+                                    <option value="aug-5th">aug 5th</option>
+                                    <option value="nat-6th">nat 6th</option>
+                                    <option value="min-7th">min 7th</option>
+                                    <option value="maj-7th">maj 7th</option>
+                                    <option value="tonic-octave">tonic octave</option>
+                                </select>
+                            </div>
+        
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Ratio to Root</div>
+                                    <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
+                                </div>
+                                <div>
+                                    <div>Register</div>
+                                    <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
+                                </div>
+                            </div>
+        
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Plurals</div>
+                                    <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
+                                </div>
+                                <div>
+                                    <div>Unison</div>
+                                    <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- OSC3 -->
+                    <div id="osc3" class="oscs bordering">
+                        <div>
+                            <div class="subtitle">3<sup>rd</sup> Section</div>
+                            <div class="panel">
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Forte-Piano</div>
+                                        <div><div class="knob-dial on-dbl-mid"></div></div>
+                                        <input id="osc-forte-piano-3" class="knob-input second-border amplitude" type="number" placeholder="amplitude" min="0" max="100" value="50">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="knob-container">
+                                        <div>Gusto</div>
+                                        <div><div class="knob-dial"></div></div>
+                                        <input id="osc-gusto-3" class="knob-input second-border drive" type="number" placeholder="drive" min="0" max="100" value="0">
+                                    </div>
+                                </div>
+                            </div>
+        
+                            <div>
+                                <div>Character</div>
+                                <select name="type" class="type select-input second-border">
+                                    <option value="sine">sine</option>
+                                    <option value="triangle" selected>triangle</option>
+                                    <option value="saw">sawtooth</option>
+                                    <option value="square">square</option>
+                                    <option value="inf-conv-geo-series-0.5">inf-conv-geo-series-0.5</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div>Gusto Flavor</div>
+                                <select name="flavor" class="drive-character select-input second-border">
+                                    <option value="Serpentine" selected>Serpentine</option>
+                                    <option value="Logistic">Logistic</option>
+                                    <option value="Gompertz">Gompertz</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div>Harmonic Ratios</div>
+                                <select name="harmonic-ratios" class="harmonic-ratio select-input second-border">
+                                    <option value="tonic-root" selected>tonic root</option>
+                                    <option value="dim-2nd">dim 2nd</option>
+                                    <option value="nat-2nd">nat 2nd</option>
+                                    <option value="min-3rd">min 3nd</option>
+                                    <option value="maj-3rd">maj 3nd</option>
+                                    <option value="nat-4th">nat 4th</option>
+                                    <option value="dim-5th">dim 5th</option>
+                                    <option value="nat-5th">nat 5th</option>
+                                    <option value="aug-5th">aug 5th</option>
+                                    <option value="nat-6th">nat 6th</option>
+                                    <option value="min-7th">min 7th</option>
+                                    <option value="maj-7th">maj 7th</option>
+                                    <option value="tonic-octave">tonic octave</option>
+                                </select>
+                            </div>
+        
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Ratio to Root</div>
+                                    <input class="frequency numeral-input second-border" type="number" placeholder="ratio" min="1" max="2" step="0.001" value="1">
+                                </div>
+                                <div>
+                                    <div>Register</div>
+                                    <input class="partials numeral-input second-border" type="number" placeholder="partials" min="4" max="4096" value="256">
+                                </div>
+                            </div>
+        
+                            <div class="oscillator-layout">
+                                <div>
+                                    <div>Plurals</div>
+                                    <input class="voices numeral-input second-border" type="number" placeholder="voices" min="0" max="3" value="2">
+                                </div>
+                                <div>
+                                    <div>Unison</div>
+                                    <input class="detune numeral-input second-border" type="number" placeholder="detune" min="-24" max="24" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+                </div>
+            </div>
+            
         </div>
     
         <!-- Circuit Module (modulation) -->

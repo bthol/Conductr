@@ -23,14 +23,23 @@ body {
 }
 
 .module {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
   padding: 8px 24px 24px 24px;
   margin: 4px;
+  width: 1500px;
   background: hsl(235, 31%, 33%);
   background: -webkit-linear-gradient(180deg, hsl(235, 31%, 33%) 0%, hsl(265, 31%, 33%) 50%, hsl(325, 31%, 33%) 100%);
   background: -moz-linear-gradient(180deg, hsl(235, 31%, 33%) 0%, hsl(265, 31%, 33%) 50%, hsl(325, 31%, 33%) 100%);
   background: linear-gradient(180deg, hsl(235, 31%, 33%) 0%, hsl(265, 31%, 33%) 50%, hsl(325, 31%, 33%) 100%);
   border: 1px solid hsl(244, 50%, 9%);
   box-shadow: inset 0px 0px 3px 0px hsl(244, 50%, 9%);
+}
+
+.module:has(> #conductor):has(> #orchestra) {
+  grid-auto-flow: column;
+  align-items: start;
 }
 
 .bordering {
@@ -61,11 +70,6 @@ body {
   outline: 3px solid hsl(325, 31%, 33%);
 }
 
-.module-layout {
-  display: grid;
-  grid-template-columns: auto auto;
-}
-
 .section-layout {
   display: flex;
   flex-wrap: nowrap;
@@ -93,32 +97,8 @@ body {
 }
 
 #meters {
-  grid-column: 1/span 2;
   justify-content: space-between;
-  margin-left: 4px;
-}
-
-#control {
-  grid-column: 1/span 2;
-}
-
-#conductor {
-  grid-column: 1;
-  border-right: none;
-}
-#conductor .section-layout {
-  justify-content: center;
-}
-
-#orchestra {
-  grid-column: 2;
-}
-#orchestra .section-layout {
-  justify-content: center;
-}
-
-#circuit {
-  grid-column: 1/span 2;
+  width: 1500px;
 }
 
 .leveler-layout {
@@ -156,6 +136,7 @@ body {
 .subtitle {
   font-size: large;
   margin-bottom: 8px;
+  text-wrap: nowrap;
 }
 
 .title {

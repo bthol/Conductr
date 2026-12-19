@@ -2,6 +2,8 @@
 @use "sass:color";
 @use "sass:math"; // Required for division
 
+$global-width: 1500px;
+
 // set defaults
 body {
     background: index.$background-color-1;
@@ -28,8 +30,12 @@ body {
 }
 
 .module {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
     padding: 8px 24px 24px 24px;
     margin: 4px;
+    width: $global-width;
     background: index.$background-color-3;
     background: -webkit-linear-gradient(180deg, color.adjust(index.$background-color-3, $hue: 0deg) 0%, color.adjust(index.$background-color-3, $hue: 30deg) 50%, color.adjust(index.$background-color-3, $hue: 90deg) 100%);
     background: -moz-linear-gradient(180deg, color.adjust(index.$background-color-3, $hue: 0deg) 0%, color.adjust(index.$background-color-3, $hue: 30deg) 50%, color.adjust(index.$background-color-3, $hue: 90deg) 100%);
@@ -37,6 +43,11 @@ body {
     border: 1px solid index.$shadow-color;
     box-shadow: inset 0px 0px 3px 0px index.$shadow-color;
     // @include index.break-corners;
+}
+
+.module:has(> #conductor):has(> #orchestra) {
+    grid-auto-flow: column;
+    align-items: start;
 }
 
 .bordering {
@@ -68,15 +79,9 @@ body {
     outline: 3px solid color.adjust(index.$background-color-3, $hue: 90deg);
 }
 
-.module-layout {
-    display: grid;
-    grid-template-columns: auto auto;
-}
-
 .section-layout {
     display: flex;
     flex-wrap: nowrap;
-    // gap: 5px;
 }
 
 .wire-layout {
@@ -101,32 +106,8 @@ body {
 }
 
 #meters {
-    grid-column: 1 / span 2;
     justify-content: space-between;
-    margin-left: 4px;
-}
-
-#control {
-    grid-column: 1 / span 2;
-}
-
-#conductor {
-    grid-column: 1;
-    border-right: none;
-    .section-layout {
-        justify-content: center;
-    }
-}
-
-#orchestra {
-    grid-column: 2;
-    .section-layout {
-        justify-content: center;
-    }
-}
-
-#circuit {
-    grid-column: 1 / span 2;
+    width: $global-width;
 }
 
 // Levelver Style
@@ -178,6 +159,7 @@ $noise-base-freq: 10.65;
 .subtitle {
     font-size: index.$font-small;
     margin-bottom: 8px;
+    text-wrap: nowrap;
 }
 
 .title {

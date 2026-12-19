@@ -127,11 +127,11 @@ app.whenReady().then(() => {
   // })
 
   // console display
-  win.webContents.on('did-finish-load', () => {
-    console.log('did finish load');
-    // win.webContents.openDevTools({ mode: 'detach' });
-    // win.webContents.openDevTools();
-  })
+  // win.webContents.on('did-finish-load', () => {
+  //   console.log('did finish load');
+  //   // win.webContents.openDevTools({ mode: 'detach' });
+  //   // win.webContents.openDevTools();
+  // })
 
   // menu config
   const template = [
@@ -178,11 +178,19 @@ app.whenReady().then(() => {
           }
         },
         {
-          label: 'Save Macro Preset',
+          label: 'Save FX Preset',
+          // accelerator: 'CmdOrCtrl+Shift+F',
+          click: () => {
+            // send request to renderer for save data, and file name
+            win.webContents.send('save-channel', 'save-fx');
+          }
+        },
+        {
+          label: 'Save Conductor Preset',
           // accelerator: 'CmdOrCtrl+Shift+M',
           click: () => {
             // send request to renderer for save data, and file name
-            win.webContents.send('save-channel', 'save-macros');
+            win.webContents.send('save-channel', 'save-conductor');
           }
         },
         {
@@ -199,14 +207,6 @@ app.whenReady().then(() => {
           click: () => {
             // send request to renderer for save data, and file name
             win.webContents.send('save-channel', 'save-circuit');
-          }
-        },
-        {
-          label: 'Save FX Preset',
-          // accelerator: 'CmdOrCtrl+Shift+F',
-          click: () => {
-            // send request to renderer for save data, and file name
-            win.webContents.send('save-channel', 'save-fx');
           }
         },
       ]
@@ -243,19 +243,45 @@ app.whenReady().then(() => {
 //   }
 // })
 
-// save macros
-ipcMain.on('save-macros', async (event, json) => {
+// save fx
+ipcMain.on('save-fx', async (event, json) => {
   // create directory if it doesn't already exist
-  const directory = path.join(app.getPath('userData'), 'presets', 'macros');
+  const directory = path.join(app.getPath('userData'), 'presets', 'fx');
   if (!fssync.existsSync(directory)) {
     fssync.mkdirSync(directory, { recursive: true });
   }
 
   // prompt user with save dialog
   const { filePath, canceled } = await dialog.showSaveDialog({
-    title: 'Macro Preset',
+    title: 'FX preset',
     buttonLabel: 'save preset',
-    defaultPath: path.join(app.getPath('userData'), 'presets', 'macros', 'preset.json'),
+    defaultPath: path.join(app.getPath('userData'), 'presets', 'fx', 'preset.json'),
+    filters: [{ name: 'JSON Files', extensions: ['json'] }]
+  });
+  if (canceled || !filePath) return { success: false };
+
+  // write to filepath chosen by user
+  try {
+    fssync.writeFileSync(filePath, json, 'utf-8');
+    return { success: true, filePath };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+})
+
+// save conductor
+ipcMain.on('save-conductor', async (event, json) => {
+  // create directory if it doesn't already exist
+  const directory = path.join(app.getPath('userData'), 'presets', 'conductor');
+  if (!fssync.existsSync(directory)) {
+    fssync.mkdirSync(directory, { recursive: true });
+  }
+
+  // prompt user with save dialog
+  const { filePath, canceled } = await dialog.showSaveDialog({
+    title: 'Conductor Preset',
+    buttonLabel: 'save preset',
+    defaultPath: path.join(app.getPath('userData'), 'presets', 'conductor', 'preset.json'),
     filters: [{ name: 'JSON Files', extensions: ['json'] }]
   });
   if (canceled || !filePath) return { success: false };
@@ -308,32 +334,6 @@ ipcMain.on('save-circuit', async (event, json) => {
     title: 'Circuit Preset',
     buttonLabel: 'save preset',
     defaultPath: path.join(app.getPath('userData'), 'presets', 'circuit', 'preset.json'),
-    filters: [{ name: 'JSON Files', extensions: ['json'] }]
-  });
-  if (canceled || !filePath) return { success: false };
-
-  // write to filepath chosen by user
-  try {
-    fssync.writeFileSync(filePath, json, 'utf-8');
-    return { success: true, filePath };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-})
-
-// save fx
-ipcMain.on('save-fx', async (event, json) => {
-  // create directory if it doesn't already exist
-  const directory = path.join(app.getPath('userData'), 'presets', 'fx');
-  if (!fssync.existsSync(directory)) {
-    fssync.mkdirSync(directory, { recursive: true });
-  }
-
-  // prompt user with save dialog
-  const { filePath, canceled } = await dialog.showSaveDialog({
-    title: 'FX preset',
-    buttonLabel: 'save preset',
-    defaultPath: path.join(app.getPath('userData'), 'presets', 'fx', 'preset.json'),
     filters: [{ name: 'JSON Files', extensions: ['json'] }]
   });
   if (canceled || !filePath) return { success: false };

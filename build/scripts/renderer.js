@@ -1,726 +1,4 @@
 "use strict";
-;
-window.electronAPI.res((cmd) => {
-    if (cmd === 'save-macros' && macrosInitialized) {
-        const m = {
-            'master': masterGain.value,
-            'delta': seqDelta.value,
-            'tempo': masterTempo.value,
-            'beatsPerMeasure': masterMeasure.value,
-            'driveMult': DMControl.value,
-            'FortePiano': FPControl.value,
-            'creciendo': CControl.value,
-            'variance': VControl.value,
-            'expressivity': EControl.value,
-            'Sustain': SControl.value,
-            'Attack': LControl.value,
-            'Release': TControl.value
-        };
-        const data = [m];
-        const json = JSON.stringify(data, null, 2);
-        window.electronAPI.msg('save-macros', json);
-    }
-    else if (cmd === 'save-orchestra' && oscillatorsInitialized) {
-        const oscsNodeList = document.querySelectorAll('.oscs');
-        let o = {};
-        for (const osc of oscsNodeList) {
-            const oscGain = osc.querySelector('.amplitude');
-            const oscDriv = osc.querySelector('.drive');
-            const oscDrCh = osc.querySelector('.drive-character');
-            const oscVoic = osc.querySelector('.voices');
-            const oscFreq = osc.querySelector('.frequency');
-            const oscDetu = osc.querySelector('.detune');
-            const oscPart = osc.querySelector('.partials');
-            const oscType = osc.querySelector('.type');
-            if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
-                o[osc.id] = {
-                    'gain': oscGain.value,
-                    'drive': oscDriv.value,
-                    'driveCharacter': oscDrCh.value,
-                    'oscVoices': oscVoic.value,
-                    'freq': oscFreq.value,
-                    'detune': oscDetu.value,
-                    'wavePartials': oscPart.value,
-                    'waveType': oscType.value,
-                };
-            }
-        }
-        const data = [o];
-        const json = JSON.stringify(data, null, 2);
-        window.electronAPI.msg('save-orchestra', json);
-    }
-    else if (cmd === 'save-circuit' && oscillatorsInitialized) {
-        const seqsNodeList = document.querySelectorAll('.seqs');
-        let s = {};
-        for (const seq of seqsNodeList) {
-            const stagesEl = seq.querySelector('.stages');
-            const levelsEl = seq.querySelector('.stage-levels');
-            const seqRateEl = seq.querySelector('.sequence-rate');
-            const filterTypeEL = seq.querySelector('.filter-type');
-            const filterCutoffEL = seq.querySelector('.filter-cutoff');
-            const filterResonanceEl = seq.querySelector('.filter-resonance');
-            const ampModEl = seq.querySelector('.amp-mod');
-            const filtModEl = seq.querySelector('.filt-mod');
-            const freqModEl = seq.querySelector('.freq-mod');
-            const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
-            const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
-            const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
-            if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
-                const ampLvlsStageList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                const filtLvlsStageList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                const freqLvlsStageList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                let ampLvls = [];
-                let filtLvls = [];
-                let freqLvls = [];
-                const stages = Number(stagesEl.value);
-                const levels = Number(levelsEl.value);
-                for (let stage = 0; stage < stages; stage++) {
-                    const ampStageLevelList = ampLvlsStageList[stage]?.querySelectorAll('div');
-                    const filtStageLevelList = filtLvlsStageList[stage]?.querySelectorAll('div');
-                    const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
-                    if (ampStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
-                                ampLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        ampLvls.push(NaN);
-                    }
-                    if (filtStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
-                                filtLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        filtLvls.push(NaN);
-                    }
-                    if (freqStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
-                                freqLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        freqLvls.push(NaN);
-                    }
-                }
-                s[seq.id] = {
-                    'stages': stagesEl.value,
-                    'levels': levelsEl.value,
-                    'seqRate': seqRateEl.value,
-                    'type': filterTypeEL.value,
-                    'cutoff': filterCutoffEL.value,
-                    'resonance': filterResonanceEl.value,
-                    'ampMod': ampModEl.value,
-                    'filtMod': filtModEl.value,
-                    'freqMod': freqModEl.value,
-                    'ampLvls': ampLvls,
-                    'filtLvls': filtLvls,
-                    'freqLvls': freqLvls
-                };
-            }
-        }
-        const data = [s];
-        const json = JSON.stringify(data, null, 2);
-        window.electronAPI.msg('save-circuit', json);
-    }
-    else if (cmd === 'save-fx' && FXInitialized) {
-        const f = {
-            'DryWet': DryWetFX.value,
-            'EQ': {
-                'b1': EQBandControl1.value,
-                'b2': EQBandControl2.value,
-                'b3': EQBandControl3.value,
-                'c1': EQCutoffControl1.value,
-                'c2': EQCutoffControl2.value,
-                'Q': EQQControl.value
-            },
-            'DDL': {
-                'dry': DDLDryControl.value,
-                'wet': DDLWetControl.value,
-                'feed': DDLFeedControl.value,
-                'time': DDLTimeControl.value
-            },
-            'FM': {
-                'ratio': fmRatioControl.value,
-                'depth': fmDepthControl.value,
-                'LFOFreq': fmLFOFreqControl.value,
-                'LFOAmp': fmLFOAmpControl.value,
-            },
-            'AM': {
-                'ratio': amRatioControl.value,
-                'depth': amDepthControl.value,
-                'LFOFreq': amLFOFreqControl.value,
-                'LFOAmp': amLFOAmpControl.value,
-            }
-        };
-        const data = [f];
-        const json = JSON.stringify(data, null, 2);
-        window.electronAPI.msg('save-fx', json);
-    }
-    else if (cmd === 'save-all' && macrosInitialized && oscillatorsInitialized && sequencersInitialized && FXInitialized) {
-        const m = {
-            'master': masterGain.value,
-            'delta': seqDelta.value,
-            'tempo': masterTempo.value,
-            'beatsPerMeasure': masterMeasure.value,
-            'driveMult': DMControl.value,
-            'FortePiano': FPControl.value,
-            'creciendo': CControl.value,
-            'variance': VControl.value,
-            'expressivity': EControl.value,
-            'Sustain': SControl.value,
-            'Attack': LControl.value,
-            'Release': TControl.value
-        };
-        const f = {
-            'DryWet': DryWetFX.value,
-            'EQ': {
-                'b1': EQBandControl1.value,
-                'b2': EQBandControl2.value,
-                'b3': EQBandControl3.value,
-                'c1': EQCutoffControl1.value,
-                'c2': EQCutoffControl2.value,
-                'Q': EQQControl.value
-            },
-            'DDL': {
-                'dry': DDLDryControl.value,
-                'wet': DDLWetControl.value,
-                'feed': DDLFeedControl.value,
-                'time': DDLTimeControl.value
-            },
-            'FM': {
-                'ratio': fmRatioControl.value,
-                'depth': fmDepthControl.value,
-                'LFOFreq': fmLFOFreqControl.value,
-                'LFOAmp': fmLFOAmpControl.value,
-            },
-            'AM': {
-                'ratio': amRatioControl.value,
-                'depth': amDepthControl.value,
-                'LFOFreq': amLFOFreqControl.value,
-                'LFOAmp': amLFOAmpControl.value,
-            }
-        };
-        const oscsNodeList = document.querySelectorAll('.oscs');
-        let o = {};
-        for (const osc of oscsNodeList) {
-            const oscGain = osc.querySelector('.amplitude');
-            const oscDriv = osc.querySelector('.drive');
-            const oscDrCh = osc.querySelector('.drive-character');
-            const oscVoic = osc.querySelector('.voices');
-            const oscFreq = osc.querySelector('.frequency');
-            const oscDetu = osc.querySelector('.detune');
-            const oscPart = osc.querySelector('.partials');
-            const oscType = osc.querySelector('.type');
-            if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
-                o[osc.id] = {
-                    'gain': oscGain.value,
-                    'drive': oscDriv.value,
-                    'driveCharacter': oscDrCh.value,
-                    'oscVoices': oscVoic.value,
-                    'freq': oscFreq.value,
-                    'detune': oscDetu.value,
-                    'wavePartials': oscPart.value,
-                    'waveType': oscType.value,
-                };
-            }
-        }
-        const seqsNodeList = document.querySelectorAll('.seqs');
-        let s = {};
-        for (const seq of seqsNodeList) {
-            const stagesEl = seq.querySelector('.stages');
-            const levelsEl = seq.querySelector('.stage-levels');
-            const seqRateEl = seq.querySelector('.sequence-rate');
-            const filterTypeEL = seq.querySelector('.filter-type');
-            const filterCutoffEL = seq.querySelector('.filter-cutoff');
-            const filterResonanceEl = seq.querySelector('.filter-resonance');
-            const ampModEl = seq.querySelector('.amp-mod');
-            const filtModEl = seq.querySelector('.filt-mod');
-            const freqModEl = seq.querySelector('.freq-mod');
-            const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
-            const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
-            const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
-            if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
-                const ampLvlsStageList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                const filtLvlsStageList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                const freqLvlsStageList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                let ampLvls = [];
-                let filtLvls = [];
-                let freqLvls = [];
-                const stages = Number(stagesEl.value);
-                const levels = Number(levelsEl.value);
-                for (let stage = 0; stage < stages; stage++) {
-                    const ampStageLevelList = ampLvlsStageList[stage]?.querySelectorAll('div');
-                    const filtStageLevelList = filtLvlsStageList[stage]?.querySelectorAll('div');
-                    const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
-                    if (ampStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
-                                ampLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        ampLvls.push(NaN);
-                    }
-                    if (filtStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
-                                filtLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        filtLvls.push(NaN);
-                    }
-                    if (freqStageLevelList) {
-                        for (let level = 0; level < levels; level++) {
-                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
-                                freqLvls.push(level);
-                                break;
-                            }
-                        }
-                    }
-                    else {
-                        freqLvls.push(NaN);
-                    }
-                }
-                s[seq.id] = {
-                    'stages': stagesEl.value,
-                    'levels': levelsEl.value,
-                    'seqRate': seqRateEl.value,
-                    'type': filterTypeEL.value,
-                    'cutoff': filterCutoffEL.value,
-                    'resonance': filterResonanceEl.value,
-                    'ampMod': ampModEl.value,
-                    'filtMod': filtModEl.value,
-                    'freqMod': freqModEl.value,
-                    'ampLvls': ampLvls,
-                    'filtLvls': filtLvls,
-                    'freqLvls': freqLvls
-                };
-            }
-        }
-        const data = [m, f, o, s];
-        const json = JSON.stringify(data, null, 2);
-        window.electronAPI.msg('save-all', json);
-    }
-    else {
-        console.error('save command not found');
-    }
-});
-window.electronAPI.open((data, dir) => {
-    try {
-        const directory = dir;
-        const object = JSON.parse(data);
-        if (directory === 'macros') {
-            const a = object[0];
-            if (a !== undefined) {
-                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
-                    masterGain.value = a['master'];
-                    seqDelta.value = a['delta'];
-                    masterTempo.value = a['tempo'];
-                    masterMeasure.value = a['beatsPerMeasure'];
-                    DMControl.value = a['driveMult'];
-                    FPControl.value = a['FortePiano'];
-                    CControl.value = a['creciendo'];
-                    VControl.value = a['variance'];
-                    EControl.value = a['expressivity'];
-                    SControl.value = a['Sustain'];
-                    LControl.value = a['Attack'];
-                    TControl.value = a['Release'];
-                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
-                        const inputEvent = new Event('input', {
-                            bubbles: true,
-                            cancelable: true
-                        });
-                        element.dispatchEvent(inputEvent);
-                    });
-                }
-                else {
-                    console.error('macro display failed during preset load');
-                }
-            }
-            else {
-                console.error('data not found in open macros');
-            }
-        }
-        else if (directory === 'orchestra') {
-            const c = object[0];
-            if (c !== undefined) {
-                const oscsNodeList = document.querySelectorAll('.oscs');
-                const oscsKeys = Object.keys(c);
-                let index = 0;
-                for (const osc of oscsNodeList) {
-                    const oscGain = osc.querySelector('.amplitude');
-                    const oscDriv = osc.querySelector('.drive');
-                    const oscDrCh = osc.querySelector('.drive-character');
-                    const oscVoic = osc.querySelector('.voices');
-                    const oscFreq = osc.querySelector('.frequency');
-                    const oscDetu = osc.querySelector('.detune');
-                    const oscPart = osc.querySelector('.partials');
-                    const oscType = osc.querySelector('.type');
-                    if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
-                        const key = oscsKeys[index];
-                        if (key !== undefined) {
-                            const o = c[key];
-                            oscGain.value = o.gain;
-                            oscDriv.value = o.drive;
-                            oscDrCh.value = o.driveCharacter;
-                            oscVoic.value = o.oscVoices;
-                            oscType.value = o.waveType;
-                            oscPart.value = `${o.wavePartials}`;
-                            oscFreq.value = `${o.freq}`;
-                            oscDetu.value = `${o.detune}`;
-                            [oscGain, oscDriv, oscDrCh, oscVoic, oscType, oscPart, oscFreq, oscDetu].forEach((element) => {
-                                const inputEvent = new Event('input', {
-                                    bubbles: true,
-                                    cancelable: true
-                                });
-                                element.dispatchEvent(inputEvent);
-                            });
-                        }
-                        else {
-                            console.error('oscillator data not found during preset load');
-                        }
-                    }
-                    else {
-                        console.error('parameter elements not found during preset load');
-                    }
-                    index += 1;
-                }
-            }
-            else {
-                console.error('data not found in open orchestra');
-            }
-        }
-        else if (directory === 'circuit') {
-            const d = object[0];
-            if (d !== undefined) {
-                const seqNodeList = document.querySelectorAll('.seqs');
-                const seqsKeys = Object.keys(d);
-                let index = 0;
-                for (const seq of seqNodeList) {
-                    const stagesEl = seq.querySelector('.stages');
-                    const levelsEl = seq.querySelector('.stage-levels');
-                    const seqRateEl = seq.querySelector('.sequence-rate');
-                    const filterTypeEL = seq.querySelector('.filter-type');
-                    const filterCutoffEL = seq.querySelector('.filter-cutoff');
-                    const filterResonanceEl = seq.querySelector('.filter-resonance');
-                    const ampModEl = seq.querySelector('.amp-mod');
-                    const filtModEl = seq.querySelector('.filt-mod');
-                    const freqModEl = seq.querySelector('.freq-mod');
-                    const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
-                    const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
-                    const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
-                    if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
-                        const key = seqsKeys[index];
-                        if (key !== undefined) {
-                            const s = d[key];
-                            stagesEl.value = s.stages;
-                            levelsEl.value = s.levels;
-                            seqRateEl.value = s.seqRate;
-                            filterTypeEL.value = s.type;
-                            filterCutoffEL.value = s.cutoff;
-                            filterResonanceEl.value = s.resonance;
-                            ampModEl.value = s.ampMod;
-                            filtModEl.value = s.filtMod;
-                            freqModEl.value = s.freqMod;
-                            const sequenceEl = document.getElementById(`${seq.id}`);
-                            if (sequenceEl) {
-                                const containers = sequenceEl.querySelectorAll('.leveler-layout');
-                                for (const container of containers) {
-                                    renderLeveler(Number(s.stages), Number(s.levels), container);
-                                }
-                            }
-                            const ampList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            let i = 0;
-                            ampList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            const filtList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            i = 0;
-                            filtList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.filtLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            const freqList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            i = 0;
-                            freqList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
-                                const inputEvent = new Event('input', {
-                                    bubbles: true,
-                                    cancelable: true
-                                });
-                                element.dispatchEvent(inputEvent);
-                            });
-                        }
-                        else {
-                            console.error('sequencer data not found during preset load');
-                        }
-                    }
-                    else {
-                        console.error('sequencer parameter not found during preset load');
-                    }
-                    index += 1;
-                }
-            }
-            else {
-                console.error('data not found in open circuit');
-            }
-        }
-        else if (directory === 'fx') {
-            const b = object[0];
-            if (b !== undefined) {
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
-                    DryWetFX.value = b['DryWet'];
-                    EQBandControl1.value = b['EQ']['b1'];
-                    EQBandControl2.value = b['EQ']['b2'];
-                    EQBandControl3.value = b['EQ']['b3'];
-                    EQCutoffControl1.value = b['EQ']['c1'];
-                    EQCutoffControl2.value = b['EQ']['c2'];
-                    EQQControl.value = b['EQ']['Q'];
-                    DDLDryControl.value = b['DDL']['dry'];
-                    DDLWetControl.value = b['DDL']['wet'];
-                    DDLFeedControl.value = b['DDL']['feed'];
-                    DDLTimeControl.value = b['DDL']['time'];
-                    fmRatioControl.value = b['FM']['ratio'];
-                    fmDepthControl.value = b['FM']['depth'];
-                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
-                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
-                    amRatioControl.value = b['AM']['ratio'];
-                    amDepthControl.value = b['AM']['depth'];
-                    amLFOFreqControl.value = b['AM']['LFOFreq'];
-                    amLFOAmpControl.value = b['AM']['LFOAmp'];
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
-                        const inputEvent = new Event('input', {
-                            bubbles: true,
-                            cancelable: true
-                        });
-                        element.dispatchEvent(inputEvent);
-                    });
-                }
-                else {
-                    console.error('FX parameter not found during preset load');
-                }
-            }
-            else {
-                console.error('data not found in open FX');
-            }
-        }
-        else if (directory === 'all') {
-            const a = object[0];
-            const b = object[1];
-            const c = object[2];
-            const d = object[3];
-            if (a !== undefined && b !== undefined && c !== undefined && d !== undefined) {
-                if (masterGain && seqDelta && masterTempo && masterMeasure && DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
-                    masterGain.value = a['master'];
-                    seqDelta.value = a['delta'];
-                    masterTempo.value = a['tempo'];
-                    masterMeasure.value = a['beatsPerMeasure'];
-                    DMControl.value = a['driveMult'];
-                    FPControl.value = a['FortePiano'];
-                    CControl.value = a['creciendo'];
-                    VControl.value = a['variance'];
-                    EControl.value = a['expressivity'];
-                    SControl.value = a['Sustain'];
-                    LControl.value = a['Attack'];
-                    TControl.value = a['Release'];
-                    [masterGain, seqDelta, masterTempo, masterMeasure, DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
-                        const inputEvent = new Event('input', {
-                            bubbles: true,
-                            cancelable: true
-                        });
-                        element.dispatchEvent(inputEvent);
-                    });
-                }
-                else {
-                    console.error('macro display failed during preset load');
-                }
-                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
-                    DryWetFX.value = b['DryWet'];
-                    EQBandControl1.value = b['EQ']['b1'];
-                    EQBandControl2.value = b['EQ']['b2'];
-                    EQBandControl3.value = b['EQ']['b3'];
-                    EQCutoffControl1.value = b['EQ']['c1'];
-                    EQCutoffControl2.value = b['EQ']['c2'];
-                    EQQControl.value = b['EQ']['Q'];
-                    DDLDryControl.value = b['DDL']['dry'];
-                    DDLWetControl.value = b['DDL']['wet'];
-                    DDLFeedControl.value = b['DDL']['feed'];
-                    DDLTimeControl.value = b['DDL']['time'];
-                    fmRatioControl.value = b['FM']['ratio'];
-                    fmDepthControl.value = b['FM']['depth'];
-                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
-                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
-                    amRatioControl.value = b['AM']['ratio'];
-                    amDepthControl.value = b['AM']['depth'];
-                    amLFOFreqControl.value = b['AM']['LFOFreq'];
-                    amLFOAmpControl.value = b['AM']['LFOAmp'];
-                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
-                        const inputEvent = new Event('input', {
-                            bubbles: true,
-                            cancelable: true
-                        });
-                        element.dispatchEvent(inputEvent);
-                    });
-                }
-                else {
-                    console.error('FX parameter not found during preset load');
-                }
-                const oscsNodeList = document.querySelectorAll('.oscs');
-                const oscsKeys = Object.keys(c);
-                let index = 0;
-                for (const osc of oscsNodeList) {
-                    const oscGain = osc.querySelector('.amplitude');
-                    const oscDriv = osc.querySelector('.drive');
-                    const oscDrCh = osc.querySelector('.drive-character');
-                    const oscVoic = osc.querySelector('.voices');
-                    const oscFreq = osc.querySelector('.frequency');
-                    const oscDetu = osc.querySelector('.detune');
-                    const oscPart = osc.querySelector('.partials');
-                    const oscType = osc.querySelector('.type');
-                    if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
-                        const key = oscsKeys[index];
-                        if (key !== undefined) {
-                            const o = c[key];
-                            oscGain.value = o.gain;
-                            oscDriv.value = o.drive;
-                            oscDrCh.value = o.driveCharacter;
-                            oscVoic.value = o.oscVoices;
-                            oscType.value = o.waveType;
-                            oscPart.value = `${o.wavePartials}`;
-                            oscFreq.value = `${o.freq}`;
-                            oscDetu.value = `${o.detune}`;
-                            [oscGain, oscDriv, oscDrCh, oscVoic, oscType, oscPart, oscFreq, oscDetu].forEach((element) => {
-                                const inputEvent = new Event('input', {
-                                    bubbles: true,
-                                    cancelable: true
-                                });
-                                element.dispatchEvent(inputEvent);
-                            });
-                        }
-                        else {
-                            console.error('oscillator data not found during preset load');
-                        }
-                    }
-                    else {
-                        console.error('parameter elements not found during preset load');
-                    }
-                    index += 1;
-                }
-                const seqNodeList = document.querySelectorAll('.seqs');
-                const seqsKeys = Object.keys(d);
-                index = 0;
-                for (const seq of seqNodeList) {
-                    const stagesEl = seq.querySelector('.stages');
-                    const levelsEl = seq.querySelector('.stage-levels');
-                    const seqRateEl = seq.querySelector('.sequence-rate');
-                    const filterTypeEL = seq.querySelector('.filter-type');
-                    const filterCutoffEL = seq.querySelector('.filter-cutoff');
-                    const filterResonanceEl = seq.querySelector('.filter-resonance');
-                    const ampModEl = seq.querySelector('.amp-mod');
-                    const filtModEl = seq.querySelector('.filt-mod');
-                    const freqModEl = seq.querySelector('.freq-mod');
-                    const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
-                    const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
-                    const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
-                    if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
-                        const key = seqsKeys[index];
-                        if (key !== undefined) {
-                            const s = d[key];
-                            stagesEl.value = s.stages;
-                            levelsEl.value = s.levels;
-                            seqRateEl.value = s.seqRate;
-                            filterTypeEL.value = s.type;
-                            filterCutoffEL.value = s.cutoff;
-                            filterResonanceEl.value = s.resonance;
-                            ampModEl.value = s.ampMod;
-                            filtModEl.value = s.filtMod;
-                            freqModEl.value = s.freqMod;
-                            const sequenceEl = document.getElementById(`${seq.id}`);
-                            if (sequenceEl) {
-                                const containers = sequenceEl.querySelectorAll('.leveler-layout');
-                                for (const container of containers) {
-                                    renderLeveler(Number(s.stages), Number(s.levels), container);
-                                }
-                            }
-                            const ampList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            let i = 0;
-                            ampList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            const filtList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            i = 0;
-                            filtList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.filtLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            const freqList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
-                            i = 0;
-                            freqList.forEach((stage) => {
-                                stage.querySelector('.level-style')?.classList.remove('level-style');
-                                const stageLevels = stage.querySelectorAll('div');
-                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
-                                i += 1;
-                            });
-                            [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
-                                const inputEvent = new Event('input', {
-                                    bubbles: true,
-                                    cancelable: true
-                                });
-                                element.dispatchEvent(inputEvent);
-                            });
-                        }
-                        else {
-                            console.error('sequencer data not found during preset load');
-                        }
-                    }
-                    else {
-                        console.error('sequencer parameter not found during preset load');
-                    }
-                    index += 1;
-                }
-            }
-            else {
-                console.error('data not found in open all');
-            }
-        }
-        else {
-            console.error('open directory not found');
-        }
-    }
-    catch (err) {
-        console.error(err);
-    }
-});
 const meterMaster = document.getElementById('meter-master');
 const meterFX = document.getElementById('meter-FX');
 const meter1 = document.getElementById('meter-1');
@@ -730,11 +8,11 @@ const breakerBtn = document.getElementById('breaker');
 const playBtn = document.getElementById('play-btn');
 const stopBtn = document.getElementById('stop-btn');
 const masterGain = document.getElementById('master-gain');
-const seqDelta = document.getElementById('circuit-delta');
 const masterTempo = document.getElementById('master-tempo');
 const masterMeasure = document.getElementById('master-beat-per-measure');
-const DryWetFX = document.getElementById('dry-wet-fx');
 const rootFreq = document.getElementById('root-frequency');
+const DryWetFX = document.getElementById('dry-wet-fx');
+const seqDelta = document.getElementById('circuit-delta');
 const EQBandControl1 = document.getElementById('eq-band-1');
 const EQBandControl2 = document.getElementById('eq-band-2');
 const EQBandControl3 = document.getElementById('eq-band-3');
@@ -2946,6 +2224,736 @@ async function setup() {
     }
 }
 ;
+;
+window.electronAPI.res((cmd) => {
+    if (cmd === 'save-conductor' && macrosInitialized) {
+        const c = {
+            'driveMult': DMControl.value,
+            'FortePiano': FPControl.value,
+            'creciendo': CControl.value,
+            'variance': VControl.value,
+            'expressivity': EControl.value,
+            'staccato': SControl.value,
+            'legato': LControl.value,
+            'tenuto': TControl.value
+        };
+        const data = [c];
+        const json = JSON.stringify(data, null, 2);
+        window.electronAPI.msg('save-conductor', json);
+    }
+    else if (cmd === 'save-orchestra' && oscillatorsInitialized) {
+        const oscsNodeList = document.querySelectorAll('.oscs');
+        let o = {};
+        for (const osc of oscsNodeList) {
+            const oscGain = osc.querySelector('.amplitude');
+            const oscDriv = osc.querySelector('.drive');
+            const oscDrCh = osc.querySelector('.drive-character');
+            const oscVoic = osc.querySelector('.voices');
+            const oscFreq = osc.querySelector('.frequency');
+            const oscDetu = osc.querySelector('.detune');
+            const oscPart = osc.querySelector('.partials');
+            const oscType = osc.querySelector('.type');
+            if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
+                o[osc.id] = {
+                    'gain': oscGain.value,
+                    'drive': oscDriv.value,
+                    'driveCharacter': oscDrCh.value,
+                    'oscVoices': oscVoic.value,
+                    'freq': oscFreq.value,
+                    'detune': oscDetu.value,
+                    'wavePartials': oscPart.value,
+                    'waveType': oscType.value,
+                };
+            }
+        }
+        const data = [o];
+        const json = JSON.stringify(data, null, 2);
+        window.electronAPI.msg('save-orchestra', json);
+    }
+    else if (cmd === 'save-circuit' && oscillatorsInitialized) {
+        const seqsNodeList = document.querySelectorAll('.seqs');
+        let s = {};
+        for (const seq of seqsNodeList) {
+            const stagesEl = seq.querySelector('.stages');
+            const levelsEl = seq.querySelector('.stage-levels');
+            const seqRateEl = seq.querySelector('.sequence-rate');
+            const filterTypeEL = seq.querySelector('.filter-type');
+            const filterCutoffEL = seq.querySelector('.filter-cutoff');
+            const filterResonanceEl = seq.querySelector('.filter-resonance');
+            const ampModEl = seq.querySelector('.amp-mod');
+            const filtModEl = seq.querySelector('.filt-mod');
+            const freqModEl = seq.querySelector('.freq-mod');
+            const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
+            const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
+            const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
+            if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
+                const ampLvlsStageList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                const filtLvlsStageList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                const freqLvlsStageList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                let ampLvls = [];
+                let filtLvls = [];
+                let freqLvls = [];
+                const stages = Number(stagesEl.value);
+                const levels = Number(levelsEl.value);
+                for (let stage = 0; stage < stages; stage++) {
+                    const ampStageLevelList = ampLvlsStageList[stage]?.querySelectorAll('div');
+                    const filtStageLevelList = filtLvlsStageList[stage]?.querySelectorAll('div');
+                    const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
+                    if (ampStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
+                                ampLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        ampLvls.push(NaN);
+                    }
+                    if (filtStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
+                                filtLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        filtLvls.push(NaN);
+                    }
+                    if (freqStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
+                                freqLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        freqLvls.push(NaN);
+                    }
+                }
+                s[seq.id] = {
+                    'stages': stagesEl.value,
+                    'levels': levelsEl.value,
+                    'seqRate': seqRateEl.value,
+                    'type': filterTypeEL.value,
+                    'cutoff': filterCutoffEL.value,
+                    'resonance': filterResonanceEl.value,
+                    'ampMod': ampModEl.value,
+                    'filtMod': filtModEl.value,
+                    'freqMod': freqModEl.value,
+                    'ampLvls': ampLvls,
+                    'filtLvls': filtLvls,
+                    'freqLvls': freqLvls
+                };
+            }
+        }
+        s['delta'] = seqDelta.value;
+        s['rootFreq'] = rootFreq.value;
+        const data = [s];
+        const json = JSON.stringify(data, null, 2);
+        window.electronAPI.msg('save-circuit', json);
+    }
+    else if (cmd === 'save-fx' && FXInitialized) {
+        const f = {
+            'DryWet': DryWetFX.value,
+            'delta': seqDelta.value,
+            'EQ': {
+                'b1': EQBandControl1.value,
+                'b2': EQBandControl2.value,
+                'b3': EQBandControl3.value,
+                'c1': EQCutoffControl1.value,
+                'c2': EQCutoffControl2.value,
+                'Q': EQQControl.value
+            },
+            'DDL': {
+                'dry': DDLDryControl.value,
+                'wet': DDLWetControl.value,
+                'feed': DDLFeedControl.value,
+                'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
+            }
+        };
+        const data = [f];
+        const json = JSON.stringify(data, null, 2);
+        window.electronAPI.msg('save-fx', json);
+    }
+    else if (cmd === 'save-all' && macrosInitialized && oscillatorsInitialized && sequencersInitialized && FXInitialized) {
+        const c = {
+            'driveMult': DMControl.value,
+            'FortePiano': FPControl.value,
+            'creciendo': CControl.value,
+            'variance': VControl.value,
+            'expressivity': EControl.value,
+            'staccato': SControl.value,
+            'legato': LControl.value,
+            'tenuto': TControl.value
+        };
+        const f = {
+            'DryWet': DryWetFX.value,
+            'delta': seqDelta.value,
+            'EQ': {
+                'b1': EQBandControl1.value,
+                'b2': EQBandControl2.value,
+                'b3': EQBandControl3.value,
+                'c1': EQCutoffControl1.value,
+                'c2': EQCutoffControl2.value,
+                'Q': EQQControl.value
+            },
+            'DDL': {
+                'dry': DDLDryControl.value,
+                'wet': DDLWetControl.value,
+                'feed': DDLFeedControl.value,
+                'time': DDLTimeControl.value
+            },
+            'FM': {
+                'ratio': fmRatioControl.value,
+                'depth': fmDepthControl.value,
+                'LFOFreq': fmLFOFreqControl.value,
+                'LFOAmp': fmLFOAmpControl.value,
+            },
+            'AM': {
+                'ratio': amRatioControl.value,
+                'depth': amDepthControl.value,
+                'LFOFreq': amLFOFreqControl.value,
+                'LFOAmp': amLFOAmpControl.value,
+            }
+        };
+        const oscsNodeList = document.querySelectorAll('.oscs');
+        let o = {};
+        for (const osc of oscsNodeList) {
+            const oscGain = osc.querySelector('.amplitude');
+            const oscDriv = osc.querySelector('.drive');
+            const oscDrCh = osc.querySelector('.drive-character');
+            const oscVoic = osc.querySelector('.voices');
+            const oscFreq = osc.querySelector('.frequency');
+            const oscDetu = osc.querySelector('.detune');
+            const oscPart = osc.querySelector('.partials');
+            const oscType = osc.querySelector('.type');
+            if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
+                o[osc.id] = {
+                    'gain': oscGain.value,
+                    'drive': oscDriv.value,
+                    'driveCharacter': oscDrCh.value,
+                    'oscVoices': oscVoic.value,
+                    'freq': oscFreq.value,
+                    'detune': oscDetu.value,
+                    'wavePartials': oscPart.value,
+                    'waveType': oscType.value,
+                };
+            }
+        }
+        const seqsNodeList = document.querySelectorAll('.seqs');
+        let s = {};
+        for (const seq of seqsNodeList) {
+            const stagesEl = seq.querySelector('.stages');
+            const levelsEl = seq.querySelector('.stage-levels');
+            const seqRateEl = seq.querySelector('.sequence-rate');
+            const filterTypeEL = seq.querySelector('.filter-type');
+            const filterCutoffEL = seq.querySelector('.filter-cutoff');
+            const filterResonanceEl = seq.querySelector('.filter-resonance');
+            const ampModEl = seq.querySelector('.amp-mod');
+            const filtModEl = seq.querySelector('.filt-mod');
+            const freqModEl = seq.querySelector('.freq-mod');
+            const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
+            const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
+            const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
+            if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
+                const ampLvlsStageList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                const filtLvlsStageList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                const freqLvlsStageList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                let ampLvls = [];
+                let filtLvls = [];
+                let freqLvls = [];
+                const stages = Number(stagesEl.value);
+                const levels = Number(levelsEl.value);
+                for (let stage = 0; stage < stages; stage++) {
+                    const ampStageLevelList = ampLvlsStageList[stage]?.querySelectorAll('div');
+                    const filtStageLevelList = filtLvlsStageList[stage]?.querySelectorAll('div');
+                    const freqStageLevelList = freqLvlsStageList[stage]?.querySelectorAll('div');
+                    if (ampStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (ampStageLevelList[level]?.classList.contains('level-style') === true) {
+                                ampLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        ampLvls.push(NaN);
+                    }
+                    if (filtStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (filtStageLevelList[level]?.classList.contains('level-style') === true) {
+                                filtLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        filtLvls.push(NaN);
+                    }
+                    if (freqStageLevelList) {
+                        for (let level = 0; level < levels; level++) {
+                            if (freqStageLevelList[level]?.classList.contains('level-style') === true) {
+                                freqLvls.push(level);
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        freqLvls.push(NaN);
+                    }
+                }
+                s[seq.id] = {
+                    'stages': stagesEl.value,
+                    'levels': levelsEl.value,
+                    'seqRate': seqRateEl.value,
+                    'type': filterTypeEL.value,
+                    'cutoff': filterCutoffEL.value,
+                    'resonance': filterResonanceEl.value,
+                    'ampMod': ampModEl.value,
+                    'filtMod': filtModEl.value,
+                    'freqMod': freqModEl.value,
+                    'ampLvls': ampLvls,
+                    'filtLvls': filtLvls,
+                    'freqLvls': freqLvls
+                };
+            }
+        }
+        s['delta'] = seqDelta.value;
+        s['rootFreq'] = rootFreq.value;
+        const data = [c, f, o, s];
+        const json = JSON.stringify(data, null, 2);
+        window.electronAPI.msg('save-all', json);
+    }
+    else {
+        console.error('save command not found');
+    }
+});
+window.electronAPI.open((data, dir) => {
+    try {
+        const directory = dir;
+        const object = JSON.parse(data);
+        if (directory === 'conductor') {
+            const a = object[0];
+            if (a !== undefined) {
+                if (DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+                    DMControl.value = a['driveMult'];
+                    FPControl.value = a['FortePiano'];
+                    CControl.value = a['creciendo'];
+                    VControl.value = a['variance'];
+                    EControl.value = a['expressivity'];
+                    SControl.value = a['staccato'];
+                    LControl.value = a['legato'];
+                    TControl.value = a['tenuto'];
+                    [DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                        const inputEvent = new Event('input', {
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        element.dispatchEvent(inputEvent);
+                    });
+                }
+                else {
+                    console.error('conductor display failed during preset load');
+                }
+            }
+            else {
+                console.error('data not found in open conductor');
+            }
+        }
+        else if (directory === 'orchestra') {
+            const c = object[0];
+            if (c !== undefined) {
+                const oscsNodeList = document.querySelectorAll('.oscs');
+                const oscsKeys = Object.keys(c);
+                let index = 0;
+                for (const osc of oscsNodeList) {
+                    const oscGain = osc.querySelector('.amplitude');
+                    const oscDriv = osc.querySelector('.drive');
+                    const oscDrCh = osc.querySelector('.drive-character');
+                    const oscVoic = osc.querySelector('.voices');
+                    const oscFreq = osc.querySelector('.frequency');
+                    const oscDetu = osc.querySelector('.detune');
+                    const oscPart = osc.querySelector('.partials');
+                    const oscType = osc.querySelector('.type');
+                    if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
+                        const key = oscsKeys[index];
+                        if (key !== undefined) {
+                            const o = c[key];
+                            oscGain.value = o.gain;
+                            oscDriv.value = o.drive;
+                            oscDrCh.value = o.driveCharacter;
+                            oscVoic.value = o.oscVoices;
+                            oscType.value = o.waveType;
+                            oscPart.value = `${o.wavePartials}`;
+                            oscFreq.value = `${o.freq}`;
+                            oscDetu.value = `${o.detune}`;
+                            [oscGain, oscDriv, oscDrCh, oscVoic, oscType, oscPart, oscFreq, oscDetu].forEach((element) => {
+                                const inputEvent = new Event('input', {
+                                    bubbles: true,
+                                    cancelable: true
+                                });
+                                element.dispatchEvent(inputEvent);
+                            });
+                        }
+                        else {
+                            console.error('oscillator data not found during preset load');
+                        }
+                    }
+                    else {
+                        console.error('parameter elements not found during preset load');
+                    }
+                    index += 1;
+                }
+            }
+            else {
+                console.error('data not found in open orchestra');
+            }
+        }
+        else if (directory === 'circuit') {
+            const d = object[0];
+            if (d !== undefined) {
+                seqDelta.value = d['delta'];
+                rootFreq.value = d['rootFreq'];
+                [seqDelta, rootFreq].forEach((element) => {
+                    const inputEvent = new Event('input', {
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    element.dispatchEvent(inputEvent);
+                });
+                const seqNodeList = document.querySelectorAll('.seqs');
+                const seqsKeys = Object.keys(d);
+                let index = 0;
+                for (const seq of seqNodeList) {
+                    const stagesEl = seq.querySelector('.stages');
+                    const levelsEl = seq.querySelector('.stage-levels');
+                    const seqRateEl = seq.querySelector('.sequence-rate');
+                    const filterTypeEL = seq.querySelector('.filter-type');
+                    const filterCutoffEL = seq.querySelector('.filter-cutoff');
+                    const filterResonanceEl = seq.querySelector('.filter-resonance');
+                    const ampModEl = seq.querySelector('.amp-mod');
+                    const filtModEl = seq.querySelector('.filt-mod');
+                    const freqModEl = seq.querySelector('.freq-mod');
+                    const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
+                    const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
+                    const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
+                    if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
+                        const key = seqsKeys[index];
+                        if (key !== undefined) {
+                            const s = d[key];
+                            stagesEl.value = s.stages;
+                            levelsEl.value = s.levels;
+                            seqRateEl.value = s.seqRate;
+                            filterTypeEL.value = s.type;
+                            filterCutoffEL.value = s.cutoff;
+                            filterResonanceEl.value = s.resonance;
+                            ampModEl.value = s.ampMod;
+                            filtModEl.value = s.filtMod;
+                            freqModEl.value = s.freqMod;
+                            const sequenceEl = document.getElementById(`${seq.id}`);
+                            if (sequenceEl) {
+                                const containers = sequenceEl.querySelectorAll('.leveler-layout');
+                                for (const container of containers) {
+                                    renderLeveler(Number(s.stages), Number(s.levels), container);
+                                }
+                            }
+                            const ampList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            let i = 0;
+                            ampList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            const filtList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            i = 0;
+                            filtList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.filtLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            const freqList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            i = 0;
+                            freqList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
+                                const inputEvent = new Event('input', {
+                                    bubbles: true,
+                                    cancelable: true
+                                });
+                                element.dispatchEvent(inputEvent);
+                            });
+                        }
+                        else {
+                            console.error('circuit data not found during preset load');
+                        }
+                    }
+                    else {
+                        console.error('circuit parameter not found during preset load');
+                    }
+                    index += 1;
+                }
+            }
+            else {
+                console.error('data not found in open circuit');
+            }
+        }
+        else if (directory === 'fx') {
+            const b = object[0];
+            if (b !== undefined) {
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
+                    DryWetFX.value = b['DryWet'];
+                    EQBandControl1.value = b['EQ']['b1'];
+                    EQBandControl2.value = b['EQ']['b2'];
+                    EQBandControl3.value = b['EQ']['b3'];
+                    EQCutoffControl1.value = b['EQ']['c1'];
+                    EQCutoffControl2.value = b['EQ']['c2'];
+                    EQQControl.value = b['EQ']['Q'];
+                    DDLDryControl.value = b['DDL']['dry'];
+                    DDLWetControl.value = b['DDL']['wet'];
+                    DDLFeedControl.value = b['DDL']['feed'];
+                    DDLTimeControl.value = b['DDL']['time'];
+                    fmRatioControl.value = b['FM']['ratio'];
+                    fmDepthControl.value = b['FM']['depth'];
+                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
+                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
+                    amRatioControl.value = b['AM']['ratio'];
+                    amDepthControl.value = b['AM']['depth'];
+                    amLFOFreqControl.value = b['AM']['LFOFreq'];
+                    amLFOAmpControl.value = b['AM']['LFOAmp'];
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
+                        const inputEvent = new Event('input', {
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        element.dispatchEvent(inputEvent);
+                    });
+                }
+                else {
+                    console.error('FX parameter not found during preset load');
+                }
+            }
+            else {
+                console.error('data not found in open FX');
+            }
+        }
+        else if (directory === 'all') {
+            const a = object[0];
+            const b = object[1];
+            const c = object[2];
+            const d = object[3];
+            if (a !== undefined && b !== undefined && c !== undefined && d !== undefined) {
+                if (DMControl && FPControl && EControl && CControl && VControl && SControl && LControl && TControl) {
+                    DMControl.value = a['driveMult'];
+                    FPControl.value = a['FortePiano'];
+                    CControl.value = a['creciendo'];
+                    VControl.value = a['variance'];
+                    EControl.value = a['expressivity'];
+                    SControl.value = a['staccato'];
+                    LControl.value = a['legato'];
+                    TControl.value = a['tenuto'];
+                    [DMControl, FPControl, EControl, CControl, VControl, SControl, LControl, TControl].forEach((element) => {
+                        const inputEvent = new Event('input', {
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        element.dispatchEvent(inputEvent);
+                    });
+                }
+                else {
+                    console.error('conductor display failed during preset load');
+                }
+                const oscsNodeList = document.querySelectorAll('.oscs');
+                const oscsKeys = Object.keys(c);
+                let index = 0;
+                for (const osc of oscsNodeList) {
+                    const oscGain = osc.querySelector('.amplitude');
+                    const oscDriv = osc.querySelector('.drive');
+                    const oscDrCh = osc.querySelector('.drive-character');
+                    const oscVoic = osc.querySelector('.voices');
+                    const oscFreq = osc.querySelector('.frequency');
+                    const oscDetu = osc.querySelector('.detune');
+                    const oscPart = osc.querySelector('.partials');
+                    const oscType = osc.querySelector('.type');
+                    if (oscGain && oscDriv && oscDrCh && oscVoic && oscFreq && oscDetu && oscPart && oscType) {
+                        const key = oscsKeys[index];
+                        if (key !== undefined) {
+                            const o = c[key];
+                            oscGain.value = o.gain;
+                            oscDriv.value = o.drive;
+                            oscDrCh.value = o.driveCharacter;
+                            oscVoic.value = o.oscVoices;
+                            oscType.value = o.waveType;
+                            oscPart.value = `${o.wavePartials}`;
+                            oscFreq.value = `${o.freq}`;
+                            oscDetu.value = `${o.detune}`;
+                            [oscGain, oscDriv, oscDrCh, oscVoic, oscType, oscPart, oscFreq, oscDetu].forEach((element) => {
+                                const inputEvent = new Event('input', {
+                                    bubbles: true,
+                                    cancelable: true
+                                });
+                                element.dispatchEvent(inputEvent);
+                            });
+                        }
+                        else {
+                            console.error('oscillator data not found during preset load');
+                        }
+                    }
+                    else {
+                        console.error('parameter elements not found during preset load');
+                    }
+                    index += 1;
+                }
+                seqDelta.value = d['delta'];
+                rootFreq.value = d['rootFreq'];
+                [seqDelta, rootFreq].forEach((element) => {
+                    const inputEvent = new Event('input', {
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    element.dispatchEvent(inputEvent);
+                });
+                const seqNodeList = document.querySelectorAll('.seqs');
+                const seqsKeys = Object.keys(d);
+                index = 0;
+                for (const seq of seqNodeList) {
+                    const stagesEl = seq.querySelector('.stages');
+                    const levelsEl = seq.querySelector('.stage-levels');
+                    const seqRateEl = seq.querySelector('.sequence-rate');
+                    const filterTypeEL = seq.querySelector('.filter-type');
+                    const filterCutoffEL = seq.querySelector('.filter-cutoff');
+                    const filterResonanceEl = seq.querySelector('.filter-resonance');
+                    const ampModEl = seq.querySelector('.amp-mod');
+                    const filtModEl = seq.querySelector('.filt-mod');
+                    const freqModEl = seq.querySelector('.freq-mod');
+                    const ampSeqLvlsContEl = seq.querySelector('.amp-sequence-leveler-container');
+                    const filtSeqLvlsContEl = seq.querySelector('.filt-sequence-leveler-container');
+                    const freqSeqLvlsContEl = seq.querySelector('.freq-sequence-leveler-container');
+                    if (stagesEl && levelsEl && seqRateEl && filterTypeEL && filterCutoffEL && filterResonanceEl && ampModEl && filtModEl && freqModEl && ampSeqLvlsContEl && filtSeqLvlsContEl && freqSeqLvlsContEl) {
+                        const key = seqsKeys[index];
+                        if (key !== undefined) {
+                            const s = d[key];
+                            stagesEl.value = s.stages;
+                            levelsEl.value = s.levels;
+                            seqRateEl.value = s.seqRate;
+                            filterTypeEL.value = s.type;
+                            filterCutoffEL.value = s.cutoff;
+                            filterResonanceEl.value = s.resonance;
+                            ampModEl.value = s.ampMod;
+                            filtModEl.value = s.filtMod;
+                            freqModEl.value = s.freqMod;
+                            const sequenceEl = document.getElementById(`${seq.id}`);
+                            if (sequenceEl) {
+                                const containers = sequenceEl.querySelectorAll('.leveler-layout');
+                                for (const container of containers) {
+                                    renderLeveler(Number(s.stages), Number(s.levels), container);
+                                }
+                            }
+                            const ampList = ampSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            let i = 0;
+                            ampList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.ampLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            const filtList = filtSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            i = 0;
+                            filtList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.filtLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            const freqList = freqSeqLvlsContEl.querySelectorAll('.leveler-stage-style');
+                            i = 0;
+                            freqList.forEach((stage) => {
+                                stage.querySelector('.level-style')?.classList.remove('level-style');
+                                const stageLevels = stage.querySelectorAll('div');
+                                stageLevels[s.freqLvls[i]]?.classList.add('level-style');
+                                i += 1;
+                            });
+                            [stagesEl, levelsEl, seqRateEl, filterTypeEL, filterCutoffEL, filterResonanceEl, ampModEl, filtModEl, freqModEl].forEach((element) => {
+                                const inputEvent = new Event('input', {
+                                    bubbles: true,
+                                    cancelable: true
+                                });
+                                element.dispatchEvent(inputEvent);
+                            });
+                        }
+                        else {
+                            console.error('circuit data not found during preset load');
+                        }
+                    }
+                    else {
+                        console.error('circuit parameter not found during preset load');
+                    }
+                    index += 1;
+                }
+                if (DryWetFX && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmRatioControl && fmDepthControl && fmLFOFreqControl && fmLFOAmpControl && amRatioControl && amLFOFreqControl && amLFOAmpControl) {
+                    DryWetFX.value = b['DryWet'];
+                    EQBandControl1.value = b['EQ']['b1'];
+                    EQBandControl2.value = b['EQ']['b2'];
+                    EQBandControl3.value = b['EQ']['b3'];
+                    EQCutoffControl1.value = b['EQ']['c1'];
+                    EQCutoffControl2.value = b['EQ']['c2'];
+                    EQQControl.value = b['EQ']['Q'];
+                    DDLDryControl.value = b['DDL']['dry'];
+                    DDLWetControl.value = b['DDL']['wet'];
+                    DDLFeedControl.value = b['DDL']['feed'];
+                    DDLTimeControl.value = b['DDL']['time'];
+                    fmRatioControl.value = b['FM']['ratio'];
+                    fmDepthControl.value = b['FM']['depth'];
+                    fmLFOFreqControl.value = b['FM']['LFOFreq'];
+                    fmLFOAmpControl.value = b['FM']['LFOAmp'];
+                    amRatioControl.value = b['AM']['ratio'];
+                    amDepthControl.value = b['AM']['depth'];
+                    amLFOFreqControl.value = b['AM']['LFOFreq'];
+                    amLFOAmpControl.value = b['AM']['LFOAmp'];
+                    [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmRatioControl, fmDepthControl, fmLFOFreqControl, fmLFOAmpControl, amRatioControl, amLFOFreqControl, amLFOAmpControl].forEach((element) => {
+                        const inputEvent = new Event('input', {
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        element.dispatchEvent(inputEvent);
+                    });
+                }
+                else {
+                    console.error('FX parameter not found during preset load');
+                }
+            }
+            else {
+                console.error('data not found in open all');
+            }
+        }
+        else {
+            console.error('open directory not found');
+        }
+    }
+    catch (err) {
+        console.error(err);
+    }
+});
 setup();
 const knobs = document.querySelectorAll('.knob-container');
 const minDeg = -135;
