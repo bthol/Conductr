@@ -1850,6 +1850,7 @@ function buildup(update = 'all') {
         masterGainNode.gain.value = Number(masterGain.value) / 100;
         brickwall.connect(masterGainNode);
         const clampOut = clamp(masterGainNode);
+        audioWorkletNodes.push(clampOut);
         clampOut.connect(audioContext.destination);
         const masterAnalysis = audioContext.createAnalyser();
         analysis['master'] = [];

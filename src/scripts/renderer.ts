@@ -2649,6 +2649,7 @@ function buildup(update = 'all'): void {
         
         // clamp for 0 dB hard-clipping peak-elimination
         const clampOut: AudioWorkletNode = clamp(masterGainNode);
+        audioWorkletNodes.push(clampOut);
         clampOut.connect(audioContext.destination);
 
         // output analysis

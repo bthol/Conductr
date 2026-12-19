@@ -61,8 +61,11 @@ if (handleSquirrelEvent()) {
 
 
 
-
-
+// enforce single instance
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+}
 
 // main process (back-end)
 const { Menu, BrowserWindow, screen, webContents, mainWindow, ipcMain, dialog } = require('electron');
