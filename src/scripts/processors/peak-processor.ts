@@ -21,6 +21,8 @@ class PeakProcessor extends AudioWorkletProcessor {
       // }
       if (event.data.action === 'deactivate') {
         this.active = false;
+        this.port.onmessage = null;
+        this.port.close();
       }
     };
 

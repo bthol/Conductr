@@ -21,6 +21,8 @@ class RMSProcessor extends AudioWorkletProcessor {
       // }
       if (event.data.action === 'deactivate') {
         this.active = false;
+        this.port.onmessage = null;
+        this.port.close();
       }
     };
 
@@ -29,6 +31,7 @@ class RMSProcessor extends AudioWorkletProcessor {
     if (!this.active) {
       return false;
     }
+
     // logging to renderer main process
     // if (this.logging) {
     //   this.port.postMessage({ msg: 'RMS-processor ran', count:this.count});

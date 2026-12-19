@@ -80,9 +80,15 @@ let sequencers: { [key: string]: any } = {}; // stores parameters for each seque
 let voices: Array<OscillatorNode> = []; // stores voices generated with oscillator parameters
 let mods: Array<OscillatorNode> = []; // stores modulation sources to stop on breakdown
 let sequences: {[key:string]: ReturnType<typeof setTimeout> } = {}; // stores cache for sequencer schedule caches
-let sequencesGain: Array<GainNode> = []; // stores gain node for sequence for cancelling schdeuled transients
 let analysis: {[key: string]: Array<AnalyserNode>} = {}; // first index = oscillator or sequencer, second index = analyzer node for that oscillator
-let audioWorkletNodes: Array<AudioWorkletNode> = [];
+
+let sequencesGain: Array<GainNode> = []; // garbage collection utility; cancelling schdeuled transients
+let audioWorkletNodes: Array<AudioWorkletNode> = []; // garbage collection utility; deactivating worklets
+let looseNodesGain: Array<GainNode> = []; // garbage collection utility; gain
+let looseNodesFilt: Array<BiquadFilterNode> = []; // garbage collection utility; filter
+let looseNodesComp: Array<DynamicsCompressorNode> = []; // garbage collection utility; compressor
+let looseNodesDelay: Array<DelayNode> = []; // garbage collection utility; delay
+let looseNodesWaveshaper: Array<WaveShaperNode> = []; // garbage collection ultility
 
 // Status Booleans
 let playback: boolean = false; // stores the program run state (run: true, off: false)
@@ -1765,6 +1771,7 @@ function setupSequencer(seqID:string, oscFreq:number, oscVoic:number, inputNode:
             frequency: cutoff,
             Q: resonance
         }); // node to control filter leveling
+        looseNodesFilt.push(filterNode);
         inputNode.connect(gainNode);
         gainNode.connect(filterNode);
         
@@ -2069,21 +2076,21 @@ function setupFM(ratio: number, depth: number, LFOfreq: number, LFOAmp: number):
     modulator.type = 'sine';
     modulator.frequency.value = macros['RootFreq'] * (1/ratio);
     modGain.gain.value = depth;
+    mods.push(modulator);
+    looseNodesGain.push(modGain);
 
     const LFO: OscillatorNode = audioContext.createOscillator();
     const LFOGain: GainNode = audioContext.createGain();
     LFO.type = 'triangle';
     LFO.frequency.value = LFOfreq / 25;
     LFOGain.gain.value = LFOAmp * depth; // percentage of depth modulation
+    mods.push(LFO);
+    looseNodesGain.push(LFOGain);
     
     // route nodes together
     LFO.connect(LFOGain);
     LFOGain.connect(modGain.gain);
     modulator.connect(modGain);
-    
-    // store in structure for stopping
-    mods.push(modulator);
-    mods.push(LFO);
 
     // connect to voices
     voices.forEach((voice) => {modGain.connect(voice.frequency)});
@@ -2096,14 +2103,19 @@ function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number
     modulator.type = 'sine';
     modulator.frequency.value = macros['RootFreq'] * (ratio/100);
     modGain.gain.value = depth/100;
+    mods.push(modulator);
+    looseNodesGain.push(modGain);
 
     const LFO: OscillatorNode = audioContext.createOscillator();
     const LFOGain: GainNode = audioContext.createGain();
     LFO.type = 'triangle';
     LFO.frequency.value = LFOfreq;
     LFOGain.gain.value = LFOAmp * (depth / 25); // percentage of depth modulation
+    mods.push(LFO);
+    looseNodesGain.push(LFOGain);
 
     const output: GainNode = audioContext.createGain();
+    looseNodesGain.push(output);
     
     // route nodes together
     LFO.connect(LFOGain);
@@ -2112,10 +2124,6 @@ function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number
 
     input.connect(output); // route signal through
     modGain.connect(output.gain); // apply modulation to signal
-
-    // store in structure for stopping
-    mods.push(modulator);
-    mods.push(LFO);
 
     return output;
 };
@@ -2136,6 +2144,12 @@ function setupDDL(input: AudioNode, dryLevel: number, wetLevel: number, feedLeve
     delay.delayTime.value = timeLevel; // in seconds
 
     const output: GainNode = audioContext.createGain();
+
+    looseNodesGain.push(dry);
+    looseNodesGain.push(wet);
+    looseNodesGain.push(feedback);
+    looseNodesDelay.push(delay);
+    looseNodesGain.push(output);
 
     input.connect(dry);
     dry.connect(output);
@@ -2187,6 +2201,7 @@ function setupEQ(input: AudioNode, b1: number, b2: number, b3: number, cutoff1: 
             Q: Math.max(.1, Math.min(5, Q/2)),
         });
         band1.gain.value = Math.max(0, Math.min(1, b1)); // band 1 level
+        looseNodesFilt.push(biquad1);
         splitter.connect(biquad1);
         biquad1.connect(band1);
     }
@@ -2205,6 +2220,8 @@ function setupEQ(input: AudioNode, b1: number, b2: number, b3: number, cutoff1: 
             Q: Math.max(.1, Math.min(5, Q/2)),
         });
         band2.gain.value = Math.max(0, Math.min(1, b2)); // band 2 level
+        looseNodesFilt.push(biquadA);
+        looseNodesFilt.push(biquadB);
         splitter.connect(biquadA);
         biquadA.connect(biquadB);
         biquadB.connect(band2);
@@ -2219,11 +2236,18 @@ function setupEQ(input: AudioNode, b1: number, b2: number, b3: number, cutoff1: 
             Q: Math.max(.1, Math.min(5, Q/2)),
         });
         band3.gain.value = Math.max(0, Math.min(1, b3)); // band 3 level
+        looseNodesFilt.push(biquad2);
         splitter.connect(biquad2);
         biquad2.connect(band3);
     }
 
     const summer: GainNode = audioContext.createGain();
+    
+    looseNodesGain.push(band1);
+    looseNodesGain.push(band2);
+    looseNodesGain.push(band3);
+    looseNodesGain.push(summer);
+
     band1.connect(summer);
     band2.connect(summer);
     band3.connect(summer);
@@ -2231,33 +2255,99 @@ function setupEQ(input: AudioNode, b1: number, b2: number, b3: number, cutoff1: 
     return summer;
 };
 
+
 // playback functions
 function breakdown(): void {
+
+    // tears down audio graph
+    // makes audio nodes elligible for garbage collection
+    // initializes references for next build
+
     // mute all voices
-    voices.forEach((osc) => { osc.stop(audioContext.currentTime) });
+    voices.forEach((osc) => {
+        osc.stop(audioContext.currentTime);
+        osc.frequency.cancelScheduledValues(audioContext.currentTime);
+        osc.disconnect();
+    });
+
     // stop all modulations
-    mods.forEach((osc) => { osc.stop(audioContext.currentTime) });
+    mods.forEach((osc) => {
+        osc.stop(audioContext.currentTime);
+        osc.frequency.cancelScheduledValues(audioContext.currentTime);
+        osc.disconnect();
+    });
+
     // cancel all scheduled transients for sequencer ARS Envelope
-    sequencesGain.forEach((gainNode) => { gainNode.gain.cancelScheduledValues(audioContext.currentTime) });
+    sequencesGain.forEach((gainNode) => {
+        gainNode.gain.cancelScheduledValues(audioContext.currentTime);
+        gainNode.disconnect();
+    });
+
     // stop all sequences
     const sequenceKeys: Array<string> = Object.keys(sequences);
     for (const seqID of sequenceKeys) {clearInterval(sequences[seqID])};
+
     // deactivate all audioWorkletNodes
     for (const node of audioWorkletNodes) {
         node.disconnect(); // remove from audio context
-        node.port.postMessage({'action': 'deactivate'}); // deactivate process and cleanup
+        node.port.postMessage({'action': 'deactivate'}); // deactivate process and trigger cleanup
     }
-    // clear voices data
+
+    // remove loose nodes by node type
+
+    // gain node
+    looseNodesGain.forEach((gainNode) => {
+        gainNode.gain.cancelScheduledValues(audioContext.currentTime);
+        gainNode.disconnect();
+    });
+
+    // biquadfilter node
+    looseNodesFilt.forEach((filterNode) => {
+        filterNode.gain.cancelScheduledValues(audioContext.currentTime);
+        filterNode.detune.cancelScheduledValues(audioContext.currentTime);
+        filterNode.Q.cancelScheduledValues(audioContext.currentTime);
+        filterNode.frequency.cancelScheduledValues(audioContext.currentTime);
+        filterNode.disconnect();
+    });
+
+    // dynamicsCompressor node
+    looseNodesComp.forEach((compressorNode) => {
+        compressorNode.threshold.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.knee.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.ratio.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.attack.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.release.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.disconnect();
+    });
+
+    // delay node
+    looseNodesDelay.forEach((delayNode) => {
+        delayNode.delayTime.cancelScheduledValues(audioContext.currentTime);
+        delayNode.disconnect();
+    });
+
+    // waveshaper node
+    looseNodesWaveshaper.forEach((waveshaper) => {
+        waveshaper.disconnect();
+    });
+
+    // clear voices reference
     voices = [];
-    // clear modulation data
+    // clear modulation reference
     mods = [];
-    // clear sequences data
+    // clear sequences reference
     sequences = {};
     sequencesGain = [];
-    // clear analysis data
+    // clear analysis reference
     analysis = {};
-    // clear audioWorkletNode data
+    // clear audioWorkletNode reference
     audioWorkletNodes = [];
+    // clear loose nodes references
+    looseNodesGain = [];
+    looseNodesFilt = [];
+    looseNodesComp = [];
+    looseNodesDelay = [];
+    looseNodesWaveshaper = [];
 };
 
 function buildup(update = 'all'): void {
@@ -2345,7 +2435,6 @@ function buildup(update = 'all'): void {
     }
 
     // generate voices from data + setup new build
-
     if (gotit && playback) {
 
         // console.log(macros);
@@ -2359,6 +2448,10 @@ function buildup(update = 'all'): void {
 
         // create endpoint node for FX metering at end of FX Chain
         const endFX: GainNode = audioContext.createGain();
+
+        looseNodesGain.push(dry);
+        looseNodesGain.push(wet);
+        looseNodesGain.push(endFX);
 
         // iterate over every oscillator
         const oscKeys: Array<string> = Object.keys(oscillators);
@@ -2389,6 +2482,7 @@ function buildup(update = 'all'): void {
             
             // create gain node to apply pre gain value
             const gainNode: GainNode = audioContext.createGain();
+            looseNodesGain.push(gainNode);
             gainNode.gain.value = oscVoic === 0 ? 0 : oscVol / oscVoic; // set gain based on number of voices
             
             // create voices for oscilator
@@ -2414,6 +2508,7 @@ function buildup(update = 'all'): void {
             transient.ratio.value = 1;
             transient.attack.value = 0.250; // default 0.003
             transient.release.value = 0.250; // default 0.250
+            looseNodesComp.push(transient);
             gainNode.connect(transient);
 
             // pre-analysis (section meter)
@@ -2425,11 +2520,13 @@ function buildup(update = 'all'): void {
 
             // sigmoid curve waveshaper distortion
             const makeupGainNode: GainNode = audioContext.createGain();
+            looseNodesGain.push(makeupGainNode);
             if (oscDrive > 0) {
                 // build
                 const waveshaper: WaveShaperNode = audioContext.createWaveShaper();
                 const oversample: OverSampleType = '4x';
                 const drive: number = oscDrive * macros['driveMult']; // apply drive multiplier macro (X0 - X6), max drive = 60
+                looseNodesWaveshaper.push(waveshaper);
                 let waveshaperCurve: Float32Array<ArrayBuffer>;
                 if (oscDriCh === 'Logistic') {
                     waveshaperCurve = logistic(drive);
@@ -2531,6 +2628,7 @@ function buildup(update = 'all'): void {
         const mix: GainNode = audioContext.createGain(); // dry + FX endpoint
         const mixFactor: number = .5; // max value / (dry + endFX) = 1 / 2 = .5
         mix.gain.value = mixFactor;
+        looseNodesGain.push(mix);
 
         // before FX
         const preAnalysis: AnalyserNode = audioContext.createAnalyser();
@@ -2622,6 +2720,7 @@ function buildup(update = 'all'): void {
         compressor.ratio.value = 3;       // 1:3 ratio
         compressor.attack.value = 0.05;   // 1:2 with release
         compressor.release.value = 0.25;   // slows release to bring up lower dynamics
+        looseNodesComp.push(compressor);
         mix.connect(compressor);
         
         // soft limit before critical range
@@ -2631,6 +2730,7 @@ function buildup(update = 'all'): void {
         limiter.ratio.value = 2;         // 1:2 ratio (soft limit)
         limiter.attack.value = 0.05;     // 1:1 with release
         limiter.release.value = 0.25;
+        looseNodesComp.push(limiter);
         compressor.connect(limiter);
         
         // brickwall at maximum value
@@ -2640,11 +2740,13 @@ function buildup(update = 'all'): void {
         brickwall.ratio.value = 3.4;      // 1:3.4 ratio (brickwall limit when combined with other compressors)
         brickwall.attack.value = 0.003;   // allow peaks
         brickwall.release.value = 0.25;
+        looseNodesComp.push(brickwall);
         limiter.connect(brickwall);
 
         // master gain control
         const masterGainNode: GainNode = audioContext.createGain();
         masterGainNode.gain.value = Number(masterGain.value)/100;
+        looseNodesGain.push(masterGainNode);
         brickwall.connect(masterGainNode);
         
         // clamp for 0 dB hard-clipping peak-elimination
@@ -2661,7 +2763,6 @@ function buildup(update = 'all'): void {
     }
 
     // setup analysis
-
     if (gotit && playback) {
         if (analysisInitialized) {
 
@@ -2976,7 +3077,6 @@ function oscillatorEvent(event: Event): void {
         buildup('osc');
     }
 };
-
 
 // extend window interface with electronAPI for Inter-Process Communication (IPC)
 interface Window {

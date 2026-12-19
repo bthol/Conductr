@@ -44,9 +44,14 @@ let sequencers = {};
 let voices = [];
 let mods = [];
 let sequences = {};
-let sequencesGain = [];
 let analysis = {};
+let sequencesGain = [];
 let audioWorkletNodes = [];
+let looseNodesGain = [];
+let looseNodesFilt = [];
+let looseNodesComp = [];
+let looseNodesDelay = [];
+let looseNodesWaveshaper = [];
 let playback = false;
 let macrosInitialized = false;
 let oscillatorsInitialized = false;
@@ -1338,6 +1343,7 @@ function setupSequencer(seqID, oscFreq, oscVoic, inputNode) {
             frequency: cutoff,
             Q: resonance
         });
+        looseNodesFilt.push(filterNode);
         inputNode.connect(gainNode);
         gainNode.connect(filterNode);
         for (let i = 0; i < stages; i++) {
@@ -1490,16 +1496,18 @@ function setupFM(ratio, depth, LFOfreq, LFOAmp) {
     modulator.type = 'sine';
     modulator.frequency.value = macros['RootFreq'] * (1 / ratio);
     modGain.gain.value = depth;
+    mods.push(modulator);
+    looseNodesGain.push(modGain);
     const LFO = audioContext.createOscillator();
     const LFOGain = audioContext.createGain();
     LFO.type = 'triangle';
     LFO.frequency.value = LFOfreq / 25;
     LFOGain.gain.value = LFOAmp * depth;
+    mods.push(LFO);
+    looseNodesGain.push(LFOGain);
     LFO.connect(LFOGain);
     LFOGain.connect(modGain.gain);
     modulator.connect(modGain);
-    mods.push(modulator);
-    mods.push(LFO);
     voices.forEach((voice) => { modGain.connect(voice.frequency); });
 }
 ;
@@ -1509,19 +1517,22 @@ function setupAM(input, ratio, depth, LFOfreq, LFOAmp) {
     modulator.type = 'sine';
     modulator.frequency.value = macros['RootFreq'] * (ratio / 100);
     modGain.gain.value = depth / 100;
+    mods.push(modulator);
+    looseNodesGain.push(modGain);
     const LFO = audioContext.createOscillator();
     const LFOGain = audioContext.createGain();
     LFO.type = 'triangle';
     LFO.frequency.value = LFOfreq;
     LFOGain.gain.value = LFOAmp * (depth / 25);
+    mods.push(LFO);
+    looseNodesGain.push(LFOGain);
     const output = audioContext.createGain();
+    looseNodesGain.push(output);
     LFO.connect(LFOGain);
     LFOGain.connect(modulator.frequency);
     modulator.connect(modGain);
     input.connect(output);
     modGain.connect(output.gain);
-    mods.push(modulator);
-    mods.push(LFO);
     return output;
 }
 ;
@@ -1535,6 +1546,11 @@ function setupDDL(input, dryLevel, wetLevel, feedLevel, timeLevel) {
     const delay = audioContext.createDelay();
     delay.delayTime.value = timeLevel;
     const output = audioContext.createGain();
+    looseNodesGain.push(dry);
+    looseNodesGain.push(wet);
+    looseNodesGain.push(feedback);
+    looseNodesDelay.push(delay);
+    looseNodesGain.push(output);
     input.connect(dry);
     dry.connect(output);
     input.connect(wet);
@@ -1568,6 +1584,7 @@ function setupEQ(input, b1, b2, b3, cutoff1, cutoff2, Q) {
             Q: Math.max(.1, Math.min(5, Q / 2)),
         });
         band1.gain.value = Math.max(0, Math.min(1, b1));
+        looseNodesFilt.push(biquad1);
         splitter.connect(biquad1);
         biquad1.connect(band1);
     }
@@ -1584,6 +1601,8 @@ function setupEQ(input, b1, b2, b3, cutoff1, cutoff2, Q) {
             Q: Math.max(.1, Math.min(5, Q / 2)),
         });
         band2.gain.value = Math.max(0, Math.min(1, b2));
+        looseNodesFilt.push(biquadA);
+        looseNodesFilt.push(biquadB);
         splitter.connect(biquadA);
         biquadA.connect(biquadB);
         biquadB.connect(band2);
@@ -1596,10 +1615,15 @@ function setupEQ(input, b1, b2, b3, cutoff1, cutoff2, Q) {
             Q: Math.max(.1, Math.min(5, Q / 2)),
         });
         band3.gain.value = Math.max(0, Math.min(1, b3));
+        looseNodesFilt.push(biquad2);
         splitter.connect(biquad2);
         biquad2.connect(band3);
     }
     const summer = audioContext.createGain();
+    looseNodesGain.push(band1);
+    looseNodesGain.push(band2);
+    looseNodesGain.push(band3);
+    looseNodesGain.push(summer);
     band1.connect(summer);
     band2.connect(summer);
     band3.connect(summer);
@@ -1607,9 +1631,20 @@ function setupEQ(input, b1, b2, b3, cutoff1, cutoff2, Q) {
 }
 ;
 function breakdown() {
-    voices.forEach((osc) => { osc.stop(audioContext.currentTime); });
-    mods.forEach((osc) => { osc.stop(audioContext.currentTime); });
-    sequencesGain.forEach((gainNode) => { gainNode.gain.cancelScheduledValues(audioContext.currentTime); });
+    voices.forEach((osc) => {
+        osc.stop(audioContext.currentTime);
+        osc.frequency.cancelScheduledValues(audioContext.currentTime);
+        osc.disconnect();
+    });
+    mods.forEach((osc) => {
+        osc.stop(audioContext.currentTime);
+        osc.frequency.cancelScheduledValues(audioContext.currentTime);
+        osc.disconnect();
+    });
+    sequencesGain.forEach((gainNode) => {
+        gainNode.gain.cancelScheduledValues(audioContext.currentTime);
+        gainNode.disconnect();
+    });
     const sequenceKeys = Object.keys(sequences);
     for (const seqID of sequenceKeys) {
         clearInterval(sequences[seqID]);
@@ -1619,12 +1654,43 @@ function breakdown() {
         node.disconnect();
         node.port.postMessage({ 'action': 'deactivate' });
     }
+    looseNodesGain.forEach((gainNode) => {
+        gainNode.gain.cancelScheduledValues(audioContext.currentTime);
+        gainNode.disconnect();
+    });
+    looseNodesFilt.forEach((filterNode) => {
+        filterNode.gain.cancelScheduledValues(audioContext.currentTime);
+        filterNode.detune.cancelScheduledValues(audioContext.currentTime);
+        filterNode.Q.cancelScheduledValues(audioContext.currentTime);
+        filterNode.frequency.cancelScheduledValues(audioContext.currentTime);
+        filterNode.disconnect();
+    });
+    looseNodesComp.forEach((compressorNode) => {
+        compressorNode.threshold.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.knee.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.ratio.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.attack.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.release.cancelScheduledValues(audioContext.currentTime);
+        compressorNode.disconnect();
+    });
+    looseNodesDelay.forEach((delayNode) => {
+        delayNode.delayTime.cancelScheduledValues(audioContext.currentTime);
+        delayNode.disconnect();
+    });
+    looseNodesWaveshaper.forEach((waveshaper) => {
+        waveshaper.disconnect();
+    });
     voices = [];
     mods = [];
     sequences = {};
     sequencesGain = [];
     analysis = {};
     audioWorkletNodes = [];
+    looseNodesGain = [];
+    looseNodesFilt = [];
+    looseNodesComp = [];
+    looseNodesDelay = [];
+    looseNodesWaveshaper = [];
 }
 ;
 function buildup(update = 'all') {
@@ -1687,6 +1753,9 @@ function buildup(update = 'all') {
         const dry = audioContext.createGain();
         const wet = audioContext.createGain();
         const endFX = audioContext.createGain();
+        looseNodesGain.push(dry);
+        looseNodesGain.push(wet);
+        looseNodesGain.push(endFX);
         const oscKeys = Object.keys(oscillators);
         const seqKeys = Object.keys(sequencers);
         let seqKeyIndex = 0;
@@ -1704,6 +1773,7 @@ function buildup(update = 'all') {
                 mutedOscillatorCount += 1;
             }
             const gainNode = audioContext.createGain();
+            looseNodesGain.push(gainNode);
             gainNode.gain.value = oscVoic === 0 ? 0 : oscVol / oscVoic;
             for (let v = 0; v < oscVoic; v++) {
                 const osc = audioContext.createOscillator();
@@ -1719,16 +1789,19 @@ function buildup(update = 'all') {
             transient.ratio.value = 1;
             transient.attack.value = 0.250;
             transient.release.value = 0.250;
+            looseNodesComp.push(transient);
             gainNode.connect(transient);
             const preAnalyzer = audioContext.createAnalyser();
             analysis[key] = [];
             analysis[key].push(preAnalyzer);
             transient.connect(preAnalyzer);
             const makeupGainNode = audioContext.createGain();
+            looseNodesGain.push(makeupGainNode);
             if (oscDrive > 0) {
                 const waveshaper = audioContext.createWaveShaper();
                 const oversample = '4x';
                 const drive = oscDrive * macros['driveMult'];
+                looseNodesWaveshaper.push(waveshaper);
                 let waveshaperCurve;
                 if (oscDriCh === 'Logistic') {
                     waveshaperCurve = logistic(drive);
@@ -1790,6 +1863,7 @@ function buildup(update = 'all') {
         const mix = audioContext.createGain();
         const mixFactor = .5;
         mix.gain.value = mixFactor;
+        looseNodesGain.push(mix);
         const preAnalysis = audioContext.createAnalyser();
         analysis['FX'] = [];
         analysis['FX'].push(preAnalysis);
@@ -1831,6 +1905,7 @@ function buildup(update = 'all') {
         compressor.ratio.value = 3;
         compressor.attack.value = 0.05;
         compressor.release.value = 0.25;
+        looseNodesComp.push(compressor);
         mix.connect(compressor);
         const limiter = audioContext.createDynamicsCompressor();
         limiter.threshold.value = -6;
@@ -1838,6 +1913,7 @@ function buildup(update = 'all') {
         limiter.ratio.value = 2;
         limiter.attack.value = 0.05;
         limiter.release.value = 0.25;
+        looseNodesComp.push(limiter);
         compressor.connect(limiter);
         const brickwall = audioContext.createDynamicsCompressor();
         brickwall.threshold.value = -2.8;
@@ -1845,9 +1921,11 @@ function buildup(update = 'all') {
         brickwall.ratio.value = 3.4;
         brickwall.attack.value = 0.003;
         brickwall.release.value = 0.25;
+        looseNodesComp.push(brickwall);
         limiter.connect(brickwall);
         const masterGainNode = audioContext.createGain();
         masterGainNode.gain.value = Number(masterGain.value) / 100;
+        looseNodesGain.push(masterGainNode);
         brickwall.connect(masterGainNode);
         const clampOut = clamp(masterGainNode);
         audioWorkletNodes.push(clampOut);
