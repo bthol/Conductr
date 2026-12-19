@@ -1,12 +1,4 @@
 "use strict";
-const meterMaster = document.getElementById('meter-master');
-const meterFX = document.getElementById('meter-FX');
-const meter1 = document.getElementById('meter-1');
-const meter2 = document.getElementById('meter-2');
-const meter3 = document.getElementById('meter-3');
-const breakerBtn = document.getElementById('breaker');
-const playBtn = document.getElementById('play-btn');
-const stopBtn = document.getElementById('stop-btn');
 const masterGain = document.getElementById('master-gain');
 const masterTempo = document.getElementById('master-tempo');
 const masterMeasure = document.getElementById('master-beat-per-measure');
@@ -39,15 +31,9 @@ const LControl = document.getElementById('legato');
 const TControl = document.getElementById('tenuto');
 const CControl = document.getElementById('creciendo');
 const VControl = document.getElementById('variability');
-const seq1 = document.getElementById('seq1');
-const seq2 = document.getElementById('seq2');
-const seq3 = document.getElementById('seq3');
-const osc1 = document.getElementById('osc1');
-const osc2 = document.getElementById('osc2');
-const osc3 = document.getElementById('osc3');
+const knobs = document.querySelectorAll('.knob-container');
 const options = { 'sampleRate': 44100.0, 'latencyHint': 'playback' };
 const audioContext = new AudioContext(options);
-const meterLevels = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
 const targetPeak = 1.0;
 const upperEnergyThreshhold = 0.15;
 const lowerEnergyThreshhold = 0.025;
@@ -89,6 +75,7 @@ function renderMeterLevel(level, root, selector) {
         if (container) {
             container.querySelector('.on')?.classList.remove('on');
             const NodeList = container.querySelectorAll('.gradation');
+            const meterLevels = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
             let index = 0;
             for (let i = 0; i < meterLevels.length; i++) {
                 const compare = meterLevels[i];
@@ -807,7 +794,7 @@ function updateMacros() {
 }
 ;
 function updateOscillator(oscID) {
-    if (oscillatorsInitialized && osc1 && osc2 && osc3) {
+    if (oscillatorsInitialized) {
         const oscsNodeList = document.querySelectorAll('.oscs');
         const oscsKeyArray = Object.keys(oscillators);
         let osc = undefined;
@@ -978,7 +965,7 @@ function updateOscillator(oscID) {
 }
 ;
 function updateSequence(seqID) {
-    if (sequencersInitialized && seq1 && seq2 && seq3) {
+    if (sequencersInitialized) {
         const seqs = document.querySelectorAll('.seqs');
         const seqsKeyArray = Object.keys(sequencers);
         let seq = undefined;
@@ -1878,6 +1865,7 @@ function buildup(update = 'all') {
                     if (key === 'master') {
                         const out = nodeList[0];
                         if (out) {
+                            const meterMaster = document.getElementById('meter-master');
                             peakLevel(out, meterMaster, 'true-peak-container');
                             RMSLevel(out, meterMaster, 'RMS-container');
                             LUFSLevel(out, meterMaster, 'LUFS-container');
@@ -1886,14 +1874,17 @@ function buildup(update = 'all') {
                     else if (key === 'FX') {
                         const pre = nodeList[0];
                         if (pre) {
+                            const meterFX = document.getElementById('meter-FX');
                             RMSLevel(pre, meterFX, 'pre-peak-container');
                         }
                         const post = nodeList[1];
                         if (post) {
+                            const meterFX = document.getElementById('meter-FX');
                             RMSLevel(post, meterFX, 'post-peak-container');
                         }
                         const dry = nodeList[2];
                         if (dry) {
+                            const meterFX = document.getElementById('meter-FX');
                             RMSLevel(dry, meterFX, 'dry-peak-container');
                         }
                     }
@@ -2111,116 +2102,6 @@ function oscillatorEvent(event) {
     }
     else if (target.classList.contains('amplitude') || target.classList.contains('drive') || target.classList.contains('drive-character') || target.classList.contains('frequency') || target.classList.contains('voices') || target.classList.contains('detune') || target.classList.contains('partials')) {
         buildup('osc');
-    }
-}
-;
-let cache = setTimeout(() => { }, 0);
-async function setup() {
-    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
-        await getProcessorModules();
-        initMacros();
-        initFX();
-        initOscillators();
-        initSequencers();
-        initAnalysis();
-        if (!macrosInitialized || !oscillatorsInitialized || !sequencersInitialized || !FXInitialized || !analysisInitialized) {
-            return;
-        }
-        ;
-        const latency = 40;
-        let listening = true;
-        playBtn.addEventListener('click', () => {
-            if (listening) {
-                clearTimeout(cache);
-                cache = setTimeout(() => {
-                    clearTimeout(cache);
-                    listening = false;
-                    playback = true;
-                    buildup();
-                    listening = true;
-                }, latency);
-            }
-        });
-        stopBtn.addEventListener('click', () => {
-            if (listening) {
-                clearTimeout(cache);
-                cache = setTimeout(() => {
-                    clearTimeout(cache);
-                    listening = false;
-                    breakdown();
-                    playback = false;
-                    listening = true;
-                }, latency);
-            }
-        });
-        breakerBtn.addEventListener('click', () => { window.location.reload(); });
-        const oscsNodeList = document.querySelectorAll('.oscs');
-        if (oscsNodeList.length > 0) {
-            for (const oscEl of oscsNodeList) {
-                if (oscEl) {
-                    ['input'].forEach((eventType) => {
-                        oscEl.addEventListener(eventType, (event) => {
-                            clearTimeout(cache);
-                            cache = setTimeout(() => {
-                                clearTimeout(cache);
-                                listening = false;
-                                oscillatorEvent(event);
-                                listening = true;
-                            }, latency);
-                        });
-                    });
-                }
-            }
-        }
-        else {
-            console.error('oscillator elements not found during listener setup');
-        }
-        const seqsNodeList = document.querySelectorAll('.seqs');
-        if (seqsNodeList.length > 0) {
-            for (const seqEl of seqsNodeList) {
-                if (seqEl) {
-                    ['click', 'change'].forEach((eventType) => {
-                        seqEl.addEventListener(eventType, (event) => {
-                            listening = false;
-                            sequencerEvent(event);
-                            listening = true;
-                        });
-                    });
-                }
-            }
-        }
-        else {
-            console.error('sequencer elements not found during listener setup');
-        }
-        [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmDepthControl, fmRatioControl, fmLFOAmpControl, fmLFOFreqControl, amDepthControl, amRatioControl, amLFOAmpControl, amLFOFreqControl].forEach((element) => {
-            element.addEventListener('input', () => {
-                if (playback) {
-                    clearTimeout(cache);
-                    cache = setTimeout(() => {
-                        clearTimeout(cache);
-                        listening = false;
-                        buildup('FX');
-                        listening = true;
-                    }, latency);
-                }
-            });
-        });
-        [masterGain, seqDelta, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
-            element.addEventListener('input', () => {
-                if (listening && playback) {
-                    clearTimeout(cache);
-                    cache = setTimeout(() => {
-                        clearTimeout(cache);
-                        listening = false;
-                        buildup();
-                        listening = true;
-                    }, latency);
-                }
-            });
-        });
-    }
-    else {
-        console.error('Element Integrity Degraded during listener setup');
     }
 }
 ;
@@ -2954,8 +2835,120 @@ window.electronAPI.open((data, dir) => {
         console.error(err);
     }
 });
+let cache = setTimeout(() => { }, 0);
+async function setup() {
+    const playBtn = document.getElementById('play-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const breakerBtn = document.getElementById('breaker');
+    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl) {
+        await getProcessorModules();
+        initMacros();
+        initFX();
+        initOscillators();
+        initSequencers();
+        initAnalysis();
+        if (!macrosInitialized || !oscillatorsInitialized || !sequencersInitialized || !FXInitialized || !analysisInitialized) {
+            return;
+        }
+        ;
+        const latency = 40;
+        let listening = true;
+        playBtn.addEventListener('click', () => {
+            if (listening) {
+                clearTimeout(cache);
+                cache = setTimeout(() => {
+                    clearTimeout(cache);
+                    listening = false;
+                    playback = true;
+                    buildup();
+                    listening = true;
+                }, latency);
+            }
+        });
+        stopBtn.addEventListener('click', () => {
+            if (listening) {
+                clearTimeout(cache);
+                cache = setTimeout(() => {
+                    clearTimeout(cache);
+                    listening = false;
+                    breakdown();
+                    playback = false;
+                    listening = true;
+                }, latency);
+            }
+        });
+        breakerBtn.addEventListener('click', () => { window.location.reload(); });
+        const oscsNodeList = document.querySelectorAll('.oscs');
+        if (oscsNodeList.length > 0) {
+            for (const oscEl of oscsNodeList) {
+                if (oscEl) {
+                    ['input'].forEach((eventType) => {
+                        oscEl.addEventListener(eventType, (event) => {
+                            clearTimeout(cache);
+                            cache = setTimeout(() => {
+                                clearTimeout(cache);
+                                listening = false;
+                                oscillatorEvent(event);
+                                listening = true;
+                            }, latency);
+                        });
+                    });
+                }
+            }
+        }
+        else {
+            console.error('oscillator elements not found during listener setup');
+        }
+        const seqsNodeList = document.querySelectorAll('.seqs');
+        if (seqsNodeList.length > 0) {
+            for (const seqEl of seqsNodeList) {
+                if (seqEl) {
+                    ['click', 'change'].forEach((eventType) => {
+                        seqEl.addEventListener(eventType, (event) => {
+                            listening = false;
+                            sequencerEvent(event);
+                            listening = true;
+                        });
+                    });
+                }
+            }
+        }
+        else {
+            console.error('sequencer elements not found during listener setup');
+        }
+        [DryWetFX, EQBandControl1, EQBandControl2, EQBandControl3, EQCutoffControl1, EQCutoffControl2, EQQControl, DDLDryControl, DDLWetControl, DDLFeedControl, DDLTimeControl, fmDepthControl, fmRatioControl, fmLFOAmpControl, fmLFOFreqControl, amDepthControl, amRatioControl, amLFOAmpControl, amLFOFreqControl].forEach((element) => {
+            element.addEventListener('input', () => {
+                if (playback) {
+                    clearTimeout(cache);
+                    cache = setTimeout(() => {
+                        clearTimeout(cache);
+                        listening = false;
+                        buildup('FX');
+                        listening = true;
+                    }, latency);
+                }
+            });
+        });
+        [masterGain, seqDelta, rootFreq, masterTempo, masterMeasure, FPControl, DMControl, CControl, VControl, EControl, SControl, TControl, LControl].forEach((element) => {
+            element.addEventListener('input', () => {
+                if (listening && playback) {
+                    clearTimeout(cache);
+                    cache = setTimeout(() => {
+                        clearTimeout(cache);
+                        listening = false;
+                        buildup();
+                        listening = true;
+                    }, latency);
+                }
+            });
+        });
+    }
+    else {
+        console.error('Element Integrity Degraded during listener setup');
+    }
+}
+;
 setup();
-const knobs = document.querySelectorAll('.knob-container');
 const minDeg = -135;
 const maxDeg = 135;
 const degRange = Math.abs(maxDeg - minDeg);

@@ -4,19 +4,6 @@
 // console.log("linked script");
 
 // DOM elements
-
-// Meters
-const meterMaster = document.getElementById('meter-master'); // master levels
-const meterFX = document.getElementById('meter-FX'); // FX levels
-const meter1 = document.getElementById('meter-1'); // 1st section
-const meter2 = document.getElementById('meter-2'); // 2nd section
-const meter3 = document.getElementById('meter-3'); // 3rd section
-
-// Player Controls
-const breakerBtn: HTMLElement | null = document.getElementById('breaker');
-const playBtn: HTMLElement | null = document.getElementById('play-btn');
-const stopBtn: HTMLElement | null = document.getElementById('stop-btn');
-
 const masterGain = document.getElementById('master-gain') as HTMLInputElement; // Master Gain out
 const masterTempo = document.getElementById('master-tempo') as HTMLInputElement; // Tempo = Beats per Minute
 const masterMeasure = document.getElementById('master-beat-per-measure') as HTMLInputElement; // Time Signature = Beats per Measure
@@ -70,29 +57,6 @@ const TControl = document.getElementById('tenuto') as HTMLInputElement; // ARS d
 const CControl = document.getElementById('creciendo') as HTMLInputElement; // intensity control
 const VControl = document.getElementById('variability') as HTMLInputElement; // increases range of variability engine
 
-// Circuit
-
-// wire 1
-const seq1: HTMLElement | null = document.getElementById('seq1');
-
-// wire 2
-const seq2: HTMLElement | null = document.getElementById('seq2');
-
-// wire 3
-const seq3: HTMLElement | null = document.getElementById('seq3');
-
-// Orchestra
-
-// 1st Section
-const osc1: HTMLElement | null = document.getElementById('osc1');
-
-// 2nd Section
-const osc2: HTMLElement | null = document.getElementById('osc2');
-
-// 3rd Section
-const osc3: HTMLElement | null = document.getElementById('osc3');
-
-
 // knob element list
 const knobs: NodeListOf<HTMLElement> = document.querySelectorAll('.knob-container');
 
@@ -101,8 +65,7 @@ const knobs: NodeListOf<HTMLElement> = document.querySelectorAll('.knob-containe
 const options: Object = {'sampleRate': 44100.0, 'latencyHint': 'playback'}; // interactive, playback, balanced, buffer size floats
 const audioContext: AudioContext = new AudioContext(options);
 
-// declare contant features
-const meterLevels: Array<number> = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
+// declare content features
 const targetPeak = 1.0; // peak normalize to this gain level
 const upperEnergyThreshhold: number = 0.15; // maximum waveform energy, one and a half of a tenth
 const lowerEnergyThreshhold: number = 0.025; // minimum waveform energy, quarter of a tenth
@@ -156,6 +119,7 @@ function renderMeterLevel(level: number, root: HTMLElement | null, selector: str
             container.querySelector('.on')?.classList.remove('on');
             // get new level
             const NodeList: NodeListOf<HTMLElement> = container.querySelectorAll('.gradation');
+            const meterLevels: Array<number> = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -15, -18, -21, -24, -30];
             let index: number = 0;
             for (let i = 0; i < meterLevels.length; i++) {
                 const compare: number | undefined = meterLevels[i];
@@ -553,104 +517,6 @@ function LUFSLevel(input: AnalyserNode, root: HTMLElement | null, selector: stri
         console.log('LUFS meter setup failed because root element not found');
     }
 };
-
-// Main Thread Analysis
-
-// // calculates peak level
-// function peakMain(data: Float32Array<ArrayBuffer>): number {
-//     let peak: number = 0;
-//     for (let i = 0; i < data.length; i++) {
-//         const datum: number | undefined = data[i];
-//         if (typeof datum === 'number') {
-//             const absValue = Math.abs(datum);
-//             if (absValue > peak) {
-//                 peak = absValue;
-//             }
-//         }
-//     }
-//     return peak;
-// };
-
-// // setup peak level analysis on node
-// function analyzePeakMain(node: AnalyserNode | undefined): void {
-//     // performs real-time analysis on peak value of data stream from analyser node
-//     if (node) {
-        
-//         const bufferSize: number = 128; // number of samples per second
-//         node.fftSize = bufferSize;
-//         node.maxDecibels = 6; // measure up to +6 dB to detect peaks over 0 dB
-//         node.minDecibels = -200; // measure down to ensure detection of dynamic behavior
-//         let data: Float32Array<ArrayBuffer> = new Float32Array(bufferSize);
-    
-//         // console.log(audioContext.state); // should be "running"
-//         // console.log(node); // should not be undefined + have updated properties
-
-//         let debounce: ReturnType<typeof setTimeout>;
-//         function loop(currentTime: number) {
-//             if (node) {
-//                 clearTimeout(debounce);
-//                 debounce = setTimeout(() => {
-//                     // cleanup timeout
-//                     clearTimeout(debounce);
-//                     // get data
-//                     node.getFloatTimeDomainData(data);
-//                     // calculate peak from data
-//                     const peakVal: number = peakMain(data);
-
-//                     // console.log(data);
-//                     console.log(peakVal);
-
-//                     requestAnimationFrame(loop);
-//                 }, 1000)
-//             }
-//         };
-    
-//         loop(audioContext.currentTime);
-
-//     }
-// };
-
-// // setup general analysis on node
-// function analyze(node: AnalyserNode | undefined): void {
-//     // performs real-time analysis on analyser node
-//     // gets:
-//     //  - peak value
-
-//     if (node) {
-        
-//         const bufferSize: number = 128; // number of samples per second
-//         node.fftSize = bufferSize;
-//         node.maxDecibels = 6; // measure up to +6 dB to detect peaks over 0 dB
-//         node.minDecibels = -200; // measure down to ensure detection of dynamic behavior
-//         let data: Float32Array<ArrayBuffer> = new Float32Array(bufferSize);
-    
-//         // console.log(audioContext.state); // should be "running"
-//         // console.log(node); // should not be undefined + have updated properties
-
-//         let debounce: ReturnType<typeof setTimeout>;
-//         function loop(currentTime: number) {
-//             if (node) {
-//                 clearTimeout(debounce);
-//                 debounce = setTimeout(() => {
-//                     // cleanup timeout
-//                     clearTimeout(debounce);
-//                     // get data
-//                     node.getFloatTimeDomainData(data);
-//                     // calculate peak from data
-//                     const peakVal: number = peakMain(data);
-
-//                     // console.log(data);
-//                     // console.log(peakVal);
-
-//                     requestAnimationFrame(loop);
-//                 }, 1000)
-//             }
-//         };
-    
-//         loop(audioContext.currentTime);
-
-//     }
-// };
 
 // Data Handling Functions
 
@@ -1256,7 +1122,7 @@ function updateMacros(): boolean {
 function updateOscillator(oscID: string): boolean {
     // collects, validates, structures and stores oscillator data
     
-    if (oscillatorsInitialized && osc1 && osc2 && osc3) { // test element integrity
+    if (oscillatorsInitialized) { // test element integrity
 
         // get user data + add data to oscillators structure
         const oscsNodeList: NodeListOf<Element> = document.querySelectorAll('.oscs');
@@ -1460,7 +1326,7 @@ function updateOscillator(oscID: string): boolean {
 
 function updateSequence(seqID: string): boolean {
     // collects, validates, structures and stores sequencer data
-    if (sequencersInitialized && seq1 && seq2 && seq3) {
+    if (sequencersInitialized) {
             
         // get user data + add to sequencers structure
         const seqs: NodeListOf<Element> = document.querySelectorAll('.seqs');
@@ -2815,6 +2681,7 @@ function buildup(update = 'all'): void {
                     if (key === 'master') {
                         const out: AnalyserNode | undefined = nodeList[0];
                         if (out) {
+                            const meterMaster = document.getElementById('meter-master'); // master levels
                             // send to peak meter
                             peakLevel(out, meterMaster, 'true-peak-container');
                             // send to RMS meter
@@ -2827,18 +2694,21 @@ function buildup(update = 'all'): void {
                         const pre: AnalyserNode | undefined = nodeList[0];
                         if (pre) { // before FX chain
                            // send to pre FX meter
+                           const meterFX = document.getElementById('meter-FX'); // FX levels
                            RMSLevel(pre, meterFX, 'pre-peak-container');
                         }
     
                         const post: AnalyserNode | undefined = nodeList[1];
                         if (post) { // after FX chain
                             // send to post FX meter
+                            const meterFX = document.getElementById('meter-FX'); // FX levels
                             RMSLevel(post, meterFX, 'post-peak-container');
                         }
 
                         const dry: AnalyserNode | undefined = nodeList[2];
                         if (dry) { // dry signal level
                             // send to Dry FX Meter
+                            const meterFX = document.getElementById('meter-FX'); // FX levels
                             RMSLevel(dry, meterFX, 'dry-peak-container');
                         }
                     } else { // oscillator
@@ -2885,7 +2755,7 @@ function buildup(update = 'all'): void {
     }
 };
 
-// event functions
+// event handler functions
 function sequencerEvent(event: Event): void {
     // determine functionality by target of event
     // console.log('seq event');
@@ -3107,7 +2977,7 @@ function oscillatorEvent(event: Event): void {
 };
 
 
-// extend window interface with electronAPI for IPC
+// extend window interface with electronAPI for Inter-Process Communication (IPC)
 interface Window {
     electronAPI: {
         msg: (channel: string, message: string) => void;
@@ -3966,25 +3836,6 @@ window.electronAPI.open((data, dir) => {
     }
 });
 
-// TESTING ELECTRONAPI
-// DOM selections
-// const btn1: HTMLElement | null = document.getElementById('btn1');
-// // DOM manipulation
-// if (btn1) {
-//     btn1.addEventListener('click', () => {
-//         const channel: string = 'btn1-channel';
-//         const message: string = 'ipc renderer to main';
-//         console.log(message);
-//         window.electronAPI.msg(channel, message);
-//         btn1.innerText = `clicked`;
-//         btn1.style.color = '#ff0000';
-//     });
-// }
-
-// look into tone.js: https://tonejs.github.io/
-// channelCountMode, ConstantSourceNode, AudioBufferSourceNode
-
-
 // test UI integrity, load processor modules, and setup listeners for user controls
 let cache: ReturnType<typeof setTimeout> = setTimeout(() => {}, 0);
 async function setup(): Promise<void> {
@@ -3992,7 +3843,10 @@ async function setup(): Promise<void> {
     // test GUI integrity and initialize data and setup control listeners
 
     // test UI integrity
-    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && seq1 && seq2 && seq3 && osc1 && osc2 && osc3 && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl && meterMaster && meterFX && meter1 && meter2 && meter3) {
+    const playBtn: HTMLElement | null = document.getElementById('play-btn');
+    const stopBtn: HTMLElement | null = document.getElementById('stop-btn');
+    const breakerBtn: HTMLElement | null = document.getElementById('breaker');
+    if (playBtn && stopBtn && breakerBtn && masterGain && seqDelta && masterTempo && masterMeasure && FPControl && DMControl && CControl && VControl && EControl && SControl && LControl && TControl && DryWetFX && rootFreq && EQBandControl1 && EQBandControl2 && EQBandControl3 && EQCutoffControl1 && EQCutoffControl2 && EQQControl && DDLDryControl && DDLWetControl && DDLFeedControl && DDLTimeControl && fmDepthControl && fmRatioControl && fmLFOAmpControl && fmLFOFreqControl && amDepthControl && amRatioControl && amLFOAmpControl && amLFOFreqControl) {
 
         // load processor modules
         await getProcessorModules();
