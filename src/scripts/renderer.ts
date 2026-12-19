@@ -2095,7 +2095,7 @@ function setupAM(input: AudioNode, ratio: number, depth: number, LFOfreq: number
     const modGain: GainNode = audioContext.createGain();
     modulator.type = 'sine';
     modulator.frequency.value = macros['RootFreq'] * (ratio/100);
-    modGain.gain.value = depth;
+    modGain.gain.value = depth/100;
 
     const LFO: OscillatorNode = audioContext.createOscillator();
     const LFOGain: GainNode = audioContext.createGain();
